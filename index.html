@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星落校园 · 第一卷 消失的钟声</title>
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --bg-card: #161b22;
+      --bg-content: #1a1f2e;
+      --text-main: #e6edf3;
+      --text-dim: #8b949e;
+      --text-bright: #f0f6fc;
+      --accent-gold: #d4a843;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-red: #f85149;
+      --border-color: #30363d;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 2;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100vh;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 25px 20px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .sidebar-header h2 {
+      color: var(--accent-gold);
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+      letter-spacing: 2px;
+    }
+
+    .sidebar-header p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .sidebar-item {
+      display: block;
+      padding: 10px 25px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(88, 166, 255, 0.1);
+      border-left-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .sidebar-item.active {
+      background: rgba(212, 168, 67, 0.1);
+      border-left-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .sidebar-item.sub {
+      padding-left: 45px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    /* Menu Toggle */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--accent-gold);
+      font-size: 1.2rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+    }
+
+    /* Content */
+    .content {
+      margin-left: 280px;
+      padding: 40px 60px;
+      max-width: 900px;
+    }
+
+    /* Chapter Divider */
+    .chapter-divider {
+      text-align: center;
+      margin: 60px 0 30px;
+      position: relative;
+    }
+
+    .chapter-divider::before,
+    .chapter-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 30%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border-color), transparent);
+    }
+
+    .chapter-divider::before { left: 0; }
+    .chapter-divider::after { right: 0; }
+
+    .chapter-num {
+      display: inline-block;
+      padding: 8px 30px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      border-radius: 20px;
+      color: var(--accent-gold);
+      font-size: 1rem;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      color: var(--text-bright);
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+    }
+
+    h3 {
+      color: var(--accent-blue);
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 18px;
+      text-indent: 2em;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .no-indent {
+      text-indent: 0 !important;
+    }
+
+    .dialogue {
+      text-indent: 0;
+      padding-left: 2em;
+      color: var(--text-bright);
+      font-style: normal;
+      position: relative;
+    }
+
+    .dialogue::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.5em;
+      width: 4px;
+      height: 1.5em;
+      background: var(--accent-gold);
+      border-radius: 2px;
+      opacity: 0.6;
+    }
+
+    /* English words */
+    .eng {
+      color: var(--accent-blue);
+      font-style: italic;
+      font-weight: 500;
+      padding: 0 2px;
+      border-bottom: 1px dotted var(--accent-blue);
+      cursor: help;
+    }
+
+    /* Knowledge boxes */
+    .know-box {
+      margin: 25px 0;
+      padding: 20px 25px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border-left: 4px solid;
+    }
+
+    .know-box.physics {
+      border-color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .know-box.chemistry {
+      border-color: var(--accent-green);
+      background: rgba(63, 185, 80, 0.05);
+    }
+
+    .know-box.history {
+      border-color: var(--accent-gold);
+      background: rgba(212, 168, 67, 0.05);
+    }
+
+    .know-tag {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .know-tag.physics { color: var(--accent-blue); }
+    .know-tag.chemistry { color: var(--accent-green); }
+    .know-tag.history { color: var(--accent-gold); }
+
+    .know-box p {
+      text-indent: 2em;
+      font-size: 0.92rem;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .know-box p:last-child { margin-bottom: 0; }
+
+    /* Vocabulary Index */
+    .vocab-category {
+      margin-bottom: 30px;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-word {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      font-size: 0.88rem;
+      color: var(--accent-blue);
+    }
+
+    .vocab-word em {
+      color: var(--text-dim);
+      font-style: normal;
+      font-size: 0.8rem;
+    }
+
+    .vocab-stats {
+      margin-top: 30px;
+      padding: 15px 20px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .vocab-stats p {
+      text-indent: 0;
+      color: var(--text-dim);
+    }
+
+    .vocab-stats strong {
+      color: var(--accent-gold);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 250px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .overlay.show {
+        display: block;
+      }
+
+      .content {
+        margin-left: 0;
+        padding: 60px 20px 40px;
+      }
+
+      h1 { font-size: 1.4rem; }
+      p { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle">☰</button>
+  <div class="overlay" id="overlay"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>星落校园</h2>
+      <p>第一卷 · 消失的钟声</p>
+    </div>
+    <a class="sidebar-item" data-target="ch1">第一章 · 钟楼疑云</a>
+    <a class="sidebar-item sub" data-target="ch1-s1">第一节</a>
+    <a class="sidebar-item sub" data-target="ch1-s2">第二节</a>
+    <a class="sidebar-item sub" data-target="ch1-s3">第三节</a>
+    <a class="sidebar-item" data-target="ch2">第二章 · 地下密室</a>
+    <a class="sidebar-item sub" data-target="ch2-s1">第一节</a>
+    <a class="sidebar-item sub" data-target="ch2-s2">第二节</a>
+    <a class="sidebar-item sub" data-target="ch2-s3">第三节</a>
+    <a class="sidebar-item" data-target="ch3">第三章 · 历史回响</a>
+    <a class="sidebar-item sub" data-target="ch3-s1">第一节</a>
+    <a class="sidebar-item sub" data-target="ch3-s2">第二节</a>
+    <a class="sidebar-item sub" data-target="ch3-s3">第三节</a>
+    <a class="sidebar-item" data-target="ch4">第四章 · 地下迷宫</a>
+    <a class="sidebar-item sub" data-target="ch4-s1">第一节</a>
+    <a class="sidebar-item sub" data-target="ch4-s2">第二节</a>
+    <a class="sidebar-item sub" data-target="ch4-s3">第三节</a>
+    <a class="sidebar-item" data-target="sec-vocab">单词索引</a>
+  </nav>
+
+  <main class="content" id="content">
+<!-- ===== 章节内容 ===== -->
+<section id="ch1">
+  <div class="chapter-divider"><span class="chapter-num">第一章</span></div>
+  <h1>第一章 · 钟楼疑云</h1>
+
+  <p id="ch1-s1" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第一节 · 转学生星诺</p>
+
+  <p>九月的晨星中学，阳光透过法国梧桐的叶隙，碎金般洒在操场上。这所中学坐落在城东的翠屏 <span class="eng">mountain</span> 脚下，红砖白墙的 <span class="eng">modern</span> <span class="eng">building</span> 掩映在绿树之间。高二（3）班的 <span class="eng">classmate</span> 们正百无聊赖地等着新学期第一节课，有人在 <span class="eng">window</span> 边发呆，有人在 <span class="eng">floor</span> 上追打闹。</p>
+
+  <p>班主任王老师推门进来，身后跟着一个女生。那女生有一头银白色的短发，在 <span class="eng">bright</span> 的阳光下泛着冷冽的光泽，一双淡紫色的眼睛像是盛着两小片星空。全班瞬间安静了。</p>
+
+  <p class="dialogue">"同学们，今天我们班来了一位 <span class="eng">special</span> 的转学生。她叫星诺，从很远的地方 <span class="eng">arrive</span>。大家要 <span class="eng">care</span> 她是 <span class="eng">foreigner</span>，帮助她适应新环境。"</p>
+
+  <p>星诺站在讲台上，微微鞠了一躬。她的动作僵硬得像在执行一段预录程序，鞠躬角度精确到四十五度，不多不少。</p>
+
+  <p class="dialogue">"大家好，我叫星诺。我来自……很远的地方。请多关照。"</p>
+
+  <p>全班沉默了三秒，然后爆发出善意的笑声——因为她说完"关照"后停顿了一下，仿佛在脑子里检索这个词的含义。</p>
+
+  <p>林墨坐在第三排靠 <span class="eng">window</span> 的位置，透过厚厚的镜片打量这个新来的 <span class="eng">foreigner</span>。他注意到星诺的皮肤白得近乎透明，像是从来没有晒过太阳。更 <span class="eng">strange</span> 的是，她站在讲台上时，讲台上的粉笔灰似乎在微微偏离她——不，是她身边的空气在流动，形成了一层看不见的屏障。</p>
+
+  <p>林墨揉了揉眼睛，以为自己没睡醒。</p>
+
+  <p class="dialogue">"星诺同学，你坐到林墨旁边去吧。他是我们班的物理课代表，学习很 <span class="eng">hard</span>，有什么不懂的可以问他。"</p>
+
+  <p>星诺走过来，在坐下之前做了一件让全班目瞪口呆的事——她蹲下身把椅子翻过来，仔细检查了椅腿和坐板的连接处，又用指关节敲了敲 <span class="eng">floor</span>，侧耳听了听回声。</p>
+
+  <p class="dialogue">"你在做什么？"林墨忍不住问。</p>
+
+  <p class="dialogue">"检查结构稳定性。"星诺一本正经地把椅子翻回来，"在我家乡，入座前需要确认承重参数。这把椅子的木材含水率偏高，但短期使用没有问题。"</p>
+
+  <p>林墨愣了一下："这是普通的木头椅子，承受一个 <span class="eng">ordinary</span> 的人完全没问题。"</p>
+
+  <p class="dialogue">"<span class="eng">ordinary</span> 的人。"星诺重复了一遍这个词，嘴角微微上扬，"是的，我只是 <span class="eng">ordinary</span> 的人。"</p>
+
+  <p>林墨觉得这个新 <span class="eng">classmate</span> 很 <span class="eng">curious</span>，但说不清哪里不对劲。</p>
+
+  <p>第一节是 <span class="eng">history</span> 课。老师讲到古代青铜器时，星诺突然举手。</p>
+
+  <p class="dialogue">"老师，我可以问一个问题吗？"</p>
+
+  <p class="dialogue">"当然可以。"</p>
+
+  <p class="dialogue">"你们地球人用青铜铸造器物时，为什么不加入微量的稀土元素来提升合金强度？只需要百分之零点三的铈，就能让屈服强度提升近一倍。"</p>
+
+  <p>全班哄堂大笑，以为她在讲段子。历史老师也乐了："这位同学很 <span class="eng">curious</span>，也很有想象力。不过青铜器是 <span class="eng">ancient</span> 的历史文物，不是 <span class="eng">modern</span> 的 <span class="eng">technology</span> 产品，古人可不懂什么稀土元素。"</p>
+
+  <p>星诺困惑地眨了眨眼。她不太理解为什么自己的问题很搞笑——在她来自的星球，金属合金的优化是小学常识。她低下头，默默在本子上记了一行字：地球人金属冶炼技术滞后约四千年。</p>
+
+  <p>下课铃响，接下来是课间操。全校同学涌向操场，排成整齐的方阵。星诺站在队伍里，看着周围同学跟着广播做伸展运动，眉头越皱越紧。</p>
+
+  <p class="dialogue">"这是什么仪式？"她小声问林墨。</p>
+
+  <p class="dialogue">"什么仪式？这是课间操，锻炼身体的 <span class="eng">activity</span>。"</p>
+
+  <p>星诺观察了不到一分钟，就用她超强的计算力分析出了所有动作的轨迹和频率。她得出结论：这套操的生物力学效率极低，肌群激活率不足百分之三十，关节负荷分配也不合理。</p>
+
+  <p class="dialogue">"这些动作的效率太低了。"星诺认真地说，"如果目的是增强肌肉力量，应该增加负重、缩短间歇、提高心率到最大值的百分之七十。"</p>
+
+  <p>林墨差点被口水呛到："你认真的？"</p>
+
+  <p class="dialogue">"我很 <span class="eng">serious</span>。"</p>
+
+  <p>然后星诺自作主张地"优化"了课间操——她的动作幅度夸张到旁边的同学纷纷后退两步，体育老师连吹三声哨子她都没停。最后她以一个空中转体三百六十度收尾，稳稳落地，鞋底和塑胶跑道之间发出清脆的"啪"声。</p>
+
+  <p>全场鸦雀无声。</p>
+
+  <p class="dialogue">"……她以前是练体操的？"有人小声嘀咕。</p>
+
+  <p>中午食堂，人山人海。星诺端着餐盘站在窗口前，对着一碗红烧肉盯了足足三十秒。她微微眯眼，瞳孔深处闪过一丝蓝光——那是她在用 <span class="eng">energy</span> 扫描分析食物成分。</p>
+
+  <p class="dialogue">"蛋白质、脂肪、碳水化合物……钠含量超标百分之四十，还有十一种我数据库里没有标注的添加剂。"星诺喃喃自语，"这个 <span class="eng">environment</span> 的食物 <span class="eng">pollution</span> 这么严重吗？这些添加剂 <span class="eng">harmful</span> 到人体吗？"</p>
+
+  <p>排在她后面的同学面面相觑，默默低头看了看自己盘子里的红烧肉。</p>
+
+  <p>林墨端着餐盘走过来："你在嘀咕什么？"</p>
+
+  <p class="dialogue">"我在分析这个食物的成分。"星诺指了指红烧肉，"你们地球人经常吃这种东西吗？不担心健康问题吗？"</p>
+
+  <p class="dialogue">"这叫红烧肉，是很 <span class="eng">ordinary</span> 的午餐。"林墨无奈地笑了笑，"而且很好吃，你应该 try 一下。"</p>
+
+  <p>星诺犹豫了几秒，夹起一块放进嘴里。她咀嚼了两下，眼睛突然亮了起来——那是一种纯粹的、孩子般的惊喜。</p>
+
+  <p class="dialogue">"这个味道……我的数据库里没有这个味道。"</p>
+
+  <p class="dialogue">"因为你那个数据库里估计只有营养液。"林墨随口开了个玩笑。</p>
+
+  <p>星诺猛地抬头，认真地看着他："你怎么知道？"</p>
+
+  <p>林墨以为她在配合自己的玩笑，笑着摇了摇头。他没有注意到星诺眼底一闪而过的慌张。</p>
+
+  <p>下午最后一节课结束，林墨收拾书包准备回家，发现星诺还坐在座位上，一动不动地盯着窗外。窗外是校园西侧的一座钟楼，灰色的 <span class="eng">stone</span> 墙体爬满了常春藤。钟楼顶上悬着一口古钟，在夕阳下泛着暗绿色的铜锈光泽。</p>
+
+  <p class="dialogue">"你对那个钟楼很 <span class="eng">curious</span>？"林墨顺着她的目光望去。</p>
+
+  <p>星诺转过头来，紫色的眼睛里没有平时的呆萌，取而代之的是一种罕见的凝重。</p>
+
+  <p class="dialogue">"你有没有觉得，那座钟楼有点 <span class="eng">strange</span>？"</p>
+
+  <p class="dialogue">"<span class="eng">strange</span>？它就是一座旧钟楼，学校里的人都习惯了。听说那口钟是 <span class="eng">ancient</span> 的文物，明朝留下来的，学校好像和 <span class="eng">museum</span> 联合保管。"</p>
+
+  <p>星诺摇了摇头："不是历史意义上的 <span class="eng">strange</span>。是 <span class="eng">energy</span> 的 <span class="eng">strange</span>。"</p>
+
+  <p class="dialogue">"<span class="eng">energy</span>？"</p>
+
+  <p class="dialogue">"我能感觉到——那座钟楼有低频的 <span class="eng">energy</span> 波动。非常微弱，但从未间断。像是某种东西在地下……呼吸。"</p>
+
+  <p>林墨觉得后背泛起一层鸡皮疙瘩。他是个相信科学的人，但星诺说这番话时的认真程度，让他 <span class="eng">hardly</span> 能当作玩笑来听。</p>
+
+  <p class="dialogue">"你确定不是错觉？"</p>
+
+  <p class="dialogue">"我的感知 <span class="eng">ability</span> 不会出错。"星诺站起来，把书包甩到肩上，语气平静却不容置疑，"放学后，我想去 <span class="eng">explore</span> 那座钟楼。你愿意和我一起去吗？"</p>
+
+  <p>林墨看着她认真的眼睛，犹豫了两秒。钟楼平时锁着门不让进，但有一侧的 <span class="eng">wall</span> 上有个缺口，学生们偷偷钻过——他当然没干过这种事。但今天，面对星诺的邀请，他心里莫名涌起一股 <span class="eng">adventure</span> 的冲动。</p>
+
+  <p class="dialogue">"好吧，我 <span class="eng">plan</span> 一下路线。钟楼西侧有个围墙缺口，可以从那里进去。"</p>
+
+  <p class="dialogue">"好。"</p>
+
+  <p>两人走出教学楼。林墨回头看了一眼钟楼——夕阳下，那口古钟静静地悬在塔顶，投下一道长长的影子。他忽然觉得那影子比实际的角度偏了一些，像是什么东西在扭曲光线。</p>
+
+  <p>他揉了揉眼睛，什么也没说。</p>
+
+  <p>他不知道的是，从他答应星诺的那一刻起，一段 <span class="eng">ordinary</span> 的校园生活就再也回不去了。一场 <span class="eng">adventure</span> 正在向他招手，而他即将 <span class="eng">discover</span> 一个藏了四百年的秘密。</p>
+
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 振动与声波</div>
+    <p>钟发声的物理原理：当钟体受到撞击时，金属壁发生振动，振动通过空气以声波的形式传播，被我们的耳朵接收。钟体越大、壁越厚，振动频率越低，声音越低沉悠长。这就是为什么大古钟的声音能传出很远——低频声波在空气中传播时能量损失较小，衰减比高频声波慢得多。</p>
+    <p>共振现象：每个物体都有自己的"固有频率"。当外界驱动力的频率与物体固有频率一致时，振幅会急剧增大，这就是共振。钟声悠远绵长，正是因为钟体的振动衰减很慢，能量在金属壁中反复传递，久久不息。</p>
+  </div>
+
+  <p id="ch1-s2" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第二节 · 钟楼探险</p>
+
+  <p>放学铃响过二十 <span class="eng">minute</span> 后，校园里的人已经走得差不多了。林墨背着书包，带着星诺沿着操场边的小路绕到钟楼西侧。果然，围墙上有一道被学生踩出来的缺口，刚好够一个人侧身钻过去。</p>
+
+  <p class="dialogue">"你确定走这边没问题？"星诺看着那道缺口，"这算是非法入侵吗？"</p>
+
+  <p class="dialogue">"算吧……但你不是说要 <span class="eng">explore</span> 吗？要 <span class="eng">brave</span> 一点。"</p>
+
+  <p class="dialogue">"我当然 <span class="eng">brave</span>。我只是想确认地球的法律边界。"</p>
+
+  <p>两人钻过缺口，站在了钟楼脚下。近距离看，这座钟楼比远处望去的要高大得多。灰色的 <span class="eng">stone</span> 墙体上布满了青苔和爬山虎， <span class="eng">door</span> 是一扇厚重的木门，上了把锈迹斑斑的铁锁。林墨绕到北侧，发现一扇 <span class="eng">window</span> 的木框已经朽烂，轻轻一推就开了。</p>
+
+  <p>两人从窗户翻进去。钟楼内部是一个圆形的空间，直径大约六 <span class="eng">room</span> 宽，地面铺着青砖，四周墙壁上挂着几盏落满灰尘的旧灯。正中央的木架上，悬着那口古钟。</p>
+
+  <p>古钟高约一人多，通体暗绿，表面覆盖着厚厚的铜锈。钟身上隐约可见一些凸起的铭文和纹饰，被岁月和铜绿侵蚀得模糊不清。一股陈旧的金属气味弥漫在空气中。</p>
+
+  <p class="dialogue">"这就是那口明代古钟。"林墨压低声音，像是怕惊醒什么，"我听 <span class="eng">history</span> 老师说过，这口钟铸造于万历十八年，也就是公元1590年，算起来四百多年了。"</p>
+
+  <p>星诺没有说话。她走到古钟前，缓缓抬起右手。她的瞳孔深处亮起幽蓝色的微光，空气中似乎有无形的波纹从她掌心扩散开去，扫过整口古钟。</p>
+
+  <p>林墨看到这一幕，嘴巴张成了O形。那蓝光不是反射，不是磷光，是实实在在从星诺眼睛里发出来的。</p>
+
+  <p class="dialogue">"你在……发光？"</p>
+
+  <p class="dialogue">"嘘。"星诺专注地感知了将近一分钟，才收回手。蓝光熄灭后，她的脸色变了。</p>
+
+  <p class="dialogue">"这口钟的内部结构不对。"</p>
+
+  <p class="dialogue">"什么不对？"</p>
+
+  <p class="dialogue">"它的金属壁厚薄不均，但不是铸造缺陷——那些厚薄差异是精确设计的。而且钟体内部嵌入了某种我无法识别的 <span class="eng">material</span>，它的 <span class="eng">energy</span> 特征不属于地球上任何已知元素。"</p>
+
+  <p>林墨推了推眼镜，努力让自己的声音不颤抖："等一下，你说的'识别'和'已知元素'……你到底在用什么方式扫描？"</p>
+
+  <p class="dialogue">"我的 <span class="eng">ability</span>。"星诺含糊地说，"一种…… <span class="eng">technology</span>。"</p>
+
+  <p>林墨还想追问，但星诺已经绕到了钟架后面。她突然停下来，蹲下身，用手指摸了摸地面上的青砖。</p>
+
+  <p class="dialogue">"林墨，你过来看。"</p>
+
+  <p>林墨走过去，顺着她的手指看去。青砖缝隙里有细微的划痕，像是有人最近搬动过砖块。更重要的是，钟楼内壁上挂着几块落满灰尘的布帘，星诺掀开其中一块，布帘后面竟然是一面镜子。</p>
+
+  <p>不是普通的镜子——是一面打磨得极其光滑的铜镜，嵌在墙壁里，角度微微下倾，正对着古钟。林墨顺着铜镜的角度看去，发现对面墙壁和左右两侧也各嵌了一面铜镜。四面铜镜，加上钟架正下方地面上一块被灰尘盖住的镜面，一共五面，形成了一个精密的几何布局。</p>
+
+  <p class="dialogue">"这些镜子……是谁放的？"林墨声音发干。</p>
+
+  <p class="dialogue">"不是最近放的。"星诺拂去铜镜上的灰，"铜镜表面有氧化层，至少有几十年了。但排列方式经过了精密计算——你看，五面镜子的法线交汇于同一点，恰好是古钟正下方。"</p>
+
+  <p class="dialogue">"这能干什么？"</p>
+
+  <p>林墨的脑子飞快转动。五面镜子，角度精确，全部指向古钟正下方——他在物理课上学过光的反射定律，如果有一束光从特定角度射入，经过五面镜子的连续反射，光线会被引导成一个封闭回路。如果光源足够强、角度足够精确，站在特定位置的人会看到古钟"消失"——因为所有光线都被反射走了，物体反射的光到不了观察者的眼睛。</p>
+
+  <p class="dialogue">"这是……一个光学装置？"林墨喃喃道。</p>
+
+  <p class="dialogue">"不止。"星诺的表情变得严肃，"这些镜面的排列不是用来反射可见光的。它们的角度对应的是声波——或者说，是更低频的波。这口钟不只是钟，它是一个……发射器。"</p>
+
+  <p>林墨感到一阵寒意从脚底升起。他想起星诺白天说的话——"某种东西在地下呼吸"。</p>
+
+  <p class="dialogue">"你是说，这口钟和镜面组合在一起，可以发射某种波？"</p>
+
+  <p class="dialogue">"当钟被敲响时，钟体振动产生的声波被镜面——或者说声反射面——聚焦引导，形成定向的能量束。"星诺站起来，环顾四周，"但现在钟没有响，那些能量波动是从地下传上来的。钟和镜面是接收端，不是发射端。"</p>
+
+  <p class="dialogue">"地下……"</p>
+
+  <p>就在这时，一阵低沉的嗡鸣声从脚底传来，持续了两三秒就消失了。林墨觉得心脏被什么东西轻轻攥了一下，一种说不出的不安涌上来。</p>
+
+  <p class="dialogue">"你感觉到了吗？"星诺问。</p>
+
+  <p class="dialogue">"感觉到了……像是地震？"</p>
+
+  <p class="dialogue">"不是地震。是振动波，频率大约十五赫兹。"星诺闭眼感知了一下，"而且它不是随机的，有周期性。就像……心跳。"</p>
+
+  <p>林墨的呼吸急促起来。他是个理科生，本能地想要用科学解释一切，但眼前的一切已经超出了他的认知范围。五面精密排列的铜镜，一口内部结构异常的古钟，地下传来的低频脉冲——这些拼凑在一起，构成了一幅让他不寒而栗的画面。</p>
+
+  <p class="dialogue">"我们……应该走了。"林墨看了看手机，已经快六点了，"天快黑了。而且这些事太奇怪了，我需要回去想一想。"</p>
+
+  <p>星诺点了点头，但她的目光始终没有离开古钟。在离开之前，她做了一件让林墨意想不到的事——她走到古钟前，伸出手掌贴在钟壁上，闭上了眼睛。</p>
+
+  <p>蓝光再次从她掌心亮起，沿着钟壁上的纹路蔓延开来。林墨看到那些被铜锈覆盖的纹饰在蓝光下隐约浮现，像是被唤醒了一般。但只持续了不到两秒，星诺就猛地收回手，踉跄后退了一步。</p>
+
+  <p class="dialogue">"怎么了？"</p>
+
+  <p class="dialogue">"它在……回应我。"星诺的声音有些发抖，"我触碰它的瞬间，有一股能量从钟里涌出来，试图建立连接。我切断接触时，它发出了一声……叹息。"</p>
+
+  <p>林墨觉得自己的理智正在一点一点崩塌。一口四百年的古钟，会叹息？</p>
+
+  <p class="dialogue">"你确定不是错觉？"</p>
+
+  <p class="dialogue">"我的 <span class="eng">ability</span> 不会出错。"星诺第二次说这句话，但这一次，她的语气里多了一丝连她自己都没察觉的犹豫。</p>
+
+  <p>两人从窗户翻出钟楼时，天色已经暗了下来。校园的路灯亮起，把他们的影子拉得很长。林墨走了几步，突然停下来。</p>
+
+  <p class="dialogue">"星诺，今晚午夜，你敢不敢再回来一次？"</p>
+
+  <p>星诺转头看他，紫色的眼睛在暮色中格外明亮。</p>
+
+  <p class="dialogue">"你想 <span class="eng">discover</span> 真相？"</p>
+
+  <p class="dialogue">"那些镜面如果是光学装置，一定有它发挥作用的时候。白天没有光源条件，但午夜——月光角度最特定的时候，也许是关键。"</p>
+
+  <p class="dialogue">"你很 <span class="eng">brave</span>。"星诺认真地说，"也很 <span class="eng">curious</span>。"</p>
+
+  <p class="dialogue">"我只是不想让这个秘密就这么算了。"林墨深吸一口气，"而且有你在，应该……比较安全吧？"</p>
+
+  <p>星诺沉默了一瞬，然后微微点头。她没有告诉林墨，就在刚才触碰古钟的那一刻，她的感知里捕获了一个信号——那个信号不是来自钟，而是来自钟楼正下方很深很深的地方。那个信号翻译成地球语言，只有一个字：</p>
+
+  <p>醒。</p>
+
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 镜面反射与声学聚焦</div>
+    <p>光的反射定律：光射到光滑表面上时，入射角等于反射角。当多面镜子按照特定角度排列，使它们的反射光线汇聚到同一点时，就形成了"聚焦"效果。故事中五面铜镜的法线交汇于古钟正下方，就是一种精密的光学聚焦装置。</p>
+    <p>声波同样遵循反射定律。声波遇到坚硬平滑的表面时也会反射，入射角等于反射角。古代建筑中常有利用拱形穹顶和光滑墙面来聚焦声波的设计——比如北京天坛的回音壁，声音可以沿着圆形围墙传播很远。故事中铜镜阵列对声波的聚焦引导，正是这一原理的极端应用。</p>
+  </div>
+
+  <p id="ch1-s3" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第三节 · 午夜之钟</p>
+
+  <p>午夜十一点四十分，晨星中学笼罩在一片银白色的月光中。教学楼黑漆漆的，只有门卫室的 <span class="eng">window</span> 透出一点昏黄的光。保安老张头正靠在椅子上打盹，收音机里放着没人听的深夜节目。</p>
+
+  <p>林墨和星诺猫着腰，沿着操场边的树丛摸向钟楼。林墨的心跳快得像要跳出嗓子眼——他长这么大，做过最大胆的事也不过是考试前夜偷偷多看一小时手机。半夜翻墙潜入学校禁区，对他来说简直是天方夜谭级别的 <span class="eng">adventure</span>。</p>
+
+  <p class="dialogue">"你以前做过这种事吗？"星诺压低声音问。</p>
+
+  <p class="dialogue">"从来没有。我平时 <span class="eng">hardly</span> 违反任何规定。"</p>
+
+  <p class="dialogue">"那你今天为什么愿意？"</p>
+
+  <p>林墨想了想，老实回答："因为 <span class="eng">curious</span>。我想知道那口钟到底是怎么回事。科学的本质就是 <span class="eng">discover</span> 未知，对吧？"</p>
+
+  <p>星诺看了他一眼，嘴角弯了弯。在月光下，她的银发像一缕冷雾。</p>
+
+  <p>两人从熟悉的缺口钻进去，再次来到钟楼脚下。和傍晚不同，午夜的钟楼在月光下呈现出一种诡异的静谧。月光从顶部破损的窗格洒进来，在地面上投下斑驳的光影。那口古钟悬在黑暗中，铜锈表面反射着微弱的银光，像一只半睁的眼睛。</p>
+
+  <p>林墨抬头看了一眼月亮的位置。今夜是满月前两天，月亮高悬在南偏东方向，角度大约六十度。他掏出手机看了看时间——十一点五十八分。</p>
+
+  <p class="dialogue">"再等两分钟。"</p>
+
+  <p class="dialogue">"等什么？"</p>
+
+  <p class="dialogue">"午夜十二点整。如果这个光学装置要发挥作用，午夜是最合理的时间点——月亮在子夜时分到达最高位置，入射角度最精确。"</p>
+
+  <p>星诺点了点头，走到古钟旁坐下，闭上眼睛感知着什么。林墨注意到她的呼吸变得很慢很深，像是在和某种看不见的东西同步。</p>
+
+  <p class="dialogue">"地下的能量波动在增强。"星诺轻声说，"频率还是十五赫兹左右，但振幅在变大。像是……什么东西在加速 <span class="eng">awake</span>。"</p>
+
+  <p>林墨感到脚底传来一阵若有若无的麻痒，像是有什么东西在振动。他不确定是真实的物理振动，还是心理作用。但胃部那种莫名的不安感是真实的——一种说不清道不明的恐惧，像潮水一样缓缓上涨。</p>
+
+  <p>十一点五十九分五十秒。</p>
+
+  <p>林墨死死盯着古钟。月光从顶部窗格射入，恰好照在第一面铜镜上。铜镜的角度将月光反射到第二面，第二面再反射到第三面……五面铜镜形成了一条精密的光路，最终汇聚在古钟正下方的地面上。</p>
+
+  <p>十二点整。</p>
+
+  <p>一声沉闷的"嗡——"从古钟内部传出，像是有什么东西无形地敲击了钟壁。钟没有晃动，但林墨分明听到了声音——不，不是用耳朵听到的，而是用整个身体感受到的。那是一种低到几乎无法感知的振动，从脚底传上来，沿着骨骼蔓延到全身。</p>
+
+  <p>然后，不可思议的事情发生了。</p>
+
+  <p>月光经过五面铜镜的连续反射后，在古钟周围形成了一个明亮的光圈。光圈以古钟为中心旋转了一瞬，接着——古钟消失了。</p>
+
+  <p>林墨瞪大了眼睛。古钟不是真的消失了，而是光线经过精密操控后，钟体反射的所有光线都被镜面阵列引导走了，到达他眼睛里的光路被完全截断。在他看来，钟架上空空如也，只剩一个模糊的光影轮廓在空气中微微晃动。</p>
+
+  <p class="dialogue">"天哪……"林墨失声低呼，"这是视觉错觉！光线被精确操控，让古钟在我们眼中'隐形'了！"</p>
+
+  <p>他没有时间细想。因为与此同时，那股低频振动骤然增强。十五赫兹的波如同一只无形的大手，紧紧攥住了他的五脏六腑。他感到恶心、头晕、心慌，一种毫无来由的恐惧铺天盖地地压下来，冷汗瞬间浸透了后背。</p>
+
+  <p>他想跑，但双腿像灌了铅一样迈不开步子。</p>
+
+  <p class="dialogue">"星诺……我不舒服……"</p>
+
+  <p>星诺猛地站起来，一把抓住林墨的手腕。一股温暖的能量从她掌心涌入，像一条温热的溪流流过林墨的四肢百骸。恶心和恐惧迅速退去，取而代之的是一种奇异的平静。</p>
+
+  <p class="dialogue">"是次声波。"星诺的声音沉稳而急促，"十五赫兹，接近人体内脏的固有频率，会引起器官共振，产生恶心、恐惧、心慌等生理反应。我在用能量抵消它的影响。"</p>
+
+  <p class="dialogue">"次声波……"林墨扶着墙壁喘了几口气，"哪来的？"</p>
+
+  <p class="dialogue">"地下。"</p>
+
+  <p>星诺的脸色在月光下白得像纸。她松开林墨的手腕，双手按在地面上，蓝光从她掌心涌出，像水一样渗入青砖缝隙。她闭上眼睛，眉头紧锁，像是在和地底深处的什么东西"对话"。</p>
+
+  <p>十几秒后，她猛地睁开眼，踉跄着后退了一步。</p>
+
+  <p class="dialogue">"怎么了？"林墨扶住她。</p>
+
+  <p class="dialogue">"地下有东西。"星诺的声音在发抖，"很深，大约在钟楼正下方三十米处。有一个……巨大的 <span class="eng">structure</span>。它不是自然形成的，是人工建造的。而且——"</p>
+
+  <p>她停顿了一下，紫色的眼睛里满是震惊和恐惧交织的光。</p>
+
+  <p class="dialogue">"它在苏醒。那个 <span class="eng">structure</span> 里有一个生命体，已经沉睡了很长时间。但现在，它的能量签名在快速增强。那些次声波，就是它的'呼吸'。"</p>
+
+  <p>林墨觉得自己的脑子"嗡"地一声炸开了。地下三十米？生命体？沉睡？这些词拼在一起，已经完全超出了物理课本能解释的范畴。</p>
+
+  <p class="dialogue">"你……你怎么知道这些？"</p>
+
+  <p>星诺张了张嘴，欲言又止。月光下，林墨看到她的眼眶微微泛红。</p>
+
+  <p class="dialogue">"我现在没办法解释。"她低下头，"但我 <span class="eng">promise</span>，我会告诉你的。只是不是现在。"</p>
+
+  <p>古钟的光学隐身持续了大约三分钟后逐渐消退，钟体重新出现在视野中。月光移过了最佳角度，铜镜阵列失去了聚焦条件。与此同时，次声波也慢慢减弱，从令人窒息的强度退回到白天那种若有若无的微弱波动。</p>
+
+  <p>但林墨知道，它没有消失。它只是在等待下一个午夜。</p>
+
+  <p class="dialogue">"我们明天还得来。"星诺盯着古钟，"白天你说得对，我们需要在光线条件下仔细检查这口钟。我怀疑钟体表面还藏着我们没 <span class="eng">discover</span> 的东西。"</p>
+
+  <p class="dialogue">"好。"</p>
+
+  <p>两人原路返回，翻出围墙时，林墨回头看了一眼钟楼。月光下，钟楼顶部的古钟静静悬挂，仿佛什么都没发生过。但他知道，在那口钟正下方三十米深的地底，有什么东西正在挣脱四百年的沉睡。</p>
+
+  <p>而身边这个来历不明的银发少女，显然知道得比她说的多得多。</p>
+
+  <p>林墨忽然意识到，这场 <span class="eng">adventure</span> 远比他想象的危险。但他已经没有退路了——不，应该说，他根本不想退。那股好奇的火焰一旦点燃，就再也熄灭不了。</p>
+
+  <p>他要 <span class="eng">discover</span> 真相。全部的真相。</p>
+
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 次声波的秘密</div>
+    <p>次声波是指频率低于20赫兹的声波，人耳无法听到，但身体可以感受到。故事中15赫兹的振动正是次声波的范畴。</p>
+    <p>次声波有一个可怕的特性：它的频率与人体器官的固有频率接近（人体内脏固有频率约为2至18赫兹）。当次声波作用于人体时，会引起器官共振，轻则使人感到胸闷、恶心、头晕、心慌，重则可能导致内脏损伤甚至危及生命。许多所谓的"鬼屋"现象，后来被证实是建筑结构中的次声波共振在作祟——次声波引发的恐惧感和幻视，让人误以为遇到了超自然现象。</p>
+    <p>次声波的另一个特点是传播距离极远。因为频率越低，声波在传播过程中能量衰减越慢，所以次声波可以传播数百甚至数千公里。自然界中的地震、海啸、火山爆发都会产生次声波，一些动物正是通过感知次声波来提前预知灾害的。</p>
+  </div>
+</section>
+
+<section id="ch2">
+  <div class="chapter-divider"><span class="chapter-num">第二章</span></div>
+  <h1>第二章 · 地下密室</h1>
+
+  <p id="ch2-s1" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第一节 · 铜绿下的秘密</p>
+
+  <p>第二天是 <span class="eng">weekend</span> 的周六。林墨几乎一夜没睡，满脑子都是午夜钟楼里的画面——消失的古钟、令人窒息的次声波、星诺掌心涌出的蓝色能量。他在床上翻来覆去，天刚蒙蒙亮就爬起来，给星诺发了一条消息：今天去钟楼，上午九点，老地方。他跟 <span class="eng">parent</span> 说要和同学去 <span class="eng">museum</span> 做 <span class="eng">project</span>，才得以脱身。</p>
+
+  <p>星诺秒回了一个字：好。</p>
+
+  <p>九点整，两人在钟楼围墙缺口碰面。星诺今天穿了一件白色卫衣，银发扎成马尾，看起来像个普通的高中女生——如果忽略她偶尔对树叶和蚂蚁投去的过度好奇的目光的话。</p>
+
+  <p class="dialogue">"你昨晚睡了吗？"林墨看她眼下的淡青色。</p>
+
+  <p class="dialogue">"<span class="eng">hardly</span>。"星诺老实说，"我在分析昨晚采集的数据。那口钟的能量签名非常奇怪，不像我见过的任何已知能量形式。这种 <span class="eng">ancient</span> 的器物里竟然藏着如此复杂的结构，实在不普通。"</p>
+
+  <p class="dialogue">"所以我有个想法。"林墨边走边说，"昨晚你触碰钟壁的时候，蓝光照亮了上面的纹路。也许那些被铜锈盖住的纹饰藏着什么信息。我们今天把铜锈清理一下看看。"</p>
+
+  <p class="dialogue">"铜锈覆盖了整个钟体，人工清理需要很长时间。"</p>
+
+  <p class="dialogue">"不需要全部清理。你昨晚说钟壁厚薄不均是精确设计的，那纹饰很可能也集中在特定区域。我们从钟体底部开始——那是五面铜镜聚焦的交汇点，最可能有线索。"</p>
+
+  <p>星诺看了他一眼，露出一个赞赏的表情："你的逻辑 <span class="eng">ability</span> 很强。"</p>
+
+  <p class="dialogue">"我只是个普通的物理课代表。只要愿意 <span class="eng">hard</span> 地思考，总能发现一些东西。"</p>
+
+  <p>两人进入钟楼，径直来到古钟前。白天的钟楼没有了午夜的诡异，阳光从破损的 <span class="eng">window</span> 格洒入，空气中浮尘飞舞。古钟静静悬在架上，铜绿色的表面在日光下显得更加斑驳。</p>
+
+  <p>林墨从书包里掏出一把软毛刷和一小瓶蒸馏水——他昨晚特意准备的。文物清理不能 <span class="eng">hard</span> 刮，会损伤表面。先用软刷去浮尘，再用蒸馏水润湿铜锈，轻轻擦。</p>
+
+  <p class="dialogue">"你对文物保护很了解。"</p>
+
+  <p class="dialogue">"昨天晚上临时查的。既然要 <span class="eng">explore</span>，总得做点 <span class="eng">plan</span>。我们学校的 <span class="eng">history</span> <span class="eng">club</span> 上学期做过一期青铜器的 <span class="eng">activity</span>，我还 <span class="eng">collect</span> 了一些资料。"</p>
+
+  <p>两人蹲在古钟底部，林墨小心地用软刷清理钟壁底缘的铜锈。星诺则用她的能量感知辅助定位——她闭上眼，蓝光从指尖溢出，在钟壁上勾勒出纹路的大致走向。</p>
+
+  <p class="dialogue">"这里。"星诺指了指钟壁底缘偏左的位置，"这个区域的纹路密度最高。"</p>
+
+  <p>林墨集中清理那片区域。随着铜锈一层层被润湿、软化、擦去，钟壁表面的纹路逐渐显露出来。林墨凑近一看，愣住了。</p>
+
+  <p>那不是普通的花纹或铭文。</p>
+
+  <p>那是一排排符号。有些他认得——Cu、Sn、Pb、Zn、H、O、C——是化学元素符号。有些他不认得，像是某种图形化的编码，嵌在元素符号之间。</p>
+
+  <p class="dialogue">"这是……化学元素符号？"林墨难以置信地盯着钟壁，"在一口 <span class="eng">ancient</span> 的明代古钟上？"</p>
+
+  <p>星诺也凑过来看。她的瞳孔微微收缩，蓝光在眼底流转，像是在高速分析。</p>
+
+  <p class="dialogue">"不只是元素符号。"她指着那些图形编码，"这些是合金配方的比例标记。Cu 是铜，Sn 是锡，Pb 是铅——这是青铜合金的基本成分。但这些标记后面跟着的数字……不是普通的配比。"</p>
+
+  <p class="dialogue">"什么意思？"</p>
+
+  <p class="dialogue">"普通 的青铜含铜约百分之八十到九十，锡约百分之十到二十。但这口钟的配方——"星诺的手指沿着符号移动，飞快地在脑中 <span class="eng">calculate</span>，"铜百分之六十七，锡百分之十五，铅百分之八，锌百分之五，还有百分之五是……我无法识别的成分。"</p>
+
+  <p class="dialogue">"无法识别？"</p>
+
+  <p class="dialogue">"这个元素符号不在地球的元素周期表里。"</p>
+
+  <p>林墨的手顿住了。他缓缓抬头看向星诺，后者正专注地盯着那些符号，脸上的表情在蓝光的映照下明暗不定。</p>
+
+  <p class="dialogue">"不在元素周期表里……你是怎么知道的？"</p>
+
+  <p>星诺没有回答。她继续沿着钟壁清理，更多的符号显露出来。林墨注意到，这些符号不是随意刻画的——它们沿着钟壁底缘形成了一个完整的环形，元素符号和图形编码交替排列，中间穿插着几个更大的符号，像是某种分隔符或标记点。</p>
+
+  <p class="dialogue">"这是一个环形序列。"星诺站起来，绕着古钟走了一圈，"元素符号代表 <span class="eng">material</span>，编码代表比例和工艺参数，大符号代表工序节点。整个环形序列描述了一个完整的工艺流程——如何用特定配方的青铜铸造一件器物。"</p>
+
+  <p class="dialogue">"什么器物？"</p>
+
+  <p class="dialogue">"我不知道。但这个序列本身构成了某种…… <span class="eng">lock</span>。"</p>
+
+  <p class="dialogue">"<span class="eng">lock</span>？锁？"</p>
+
+  <p class="dialogue">"对。这些符号的排列方式不是线性的，是环形的。环形排列意味着它需要一个'钥匙'来解锁——一个特定顺序的输入序列。就像密码 <span class="eng">lock</span> 一样，只是这个密码不是数字，是元素和频率。"</p>
+
+  <p>林墨努力消化这些信息。一口四百年前的 <span class="eng">ancient</span> 古钟，上面刻着包含未知元素的合金配方，而这些符号构成了某种"锁"——这一切已经远远超出了他的想象。但最让他不安的，是星诺说"不在地球元素周期表里"时那种理所当然的语气。</p>
+
+  <p class="dialogue">"星诺。"他放下刷子，认真地看着她，"你到底是谁？你怎么会知道地球元素周期表里没有的东西？"</p>
+
+  <p>星诺的手指停在钟壁上。她没有看他，沉默了很久。</p>
+
+  <p class="dialogue">"再给我一点时间。"她轻声说，"等我们找到那把'钥匙'，我会把一切都告诉你。我 <span class="eng">promise</span>。"</p>
+
+  <p>林墨想追问，但看到星诺眼底一闪而过的脆弱，他把涌到嘴边的话咽了回去。他选择相信她——至少暂时相信。</p>
+
+  <p class="dialogue">"好。那我们继续。"</p>
+
+  <p>两人继续沿着钟壁清理。在环形序列的末端，也就是起始点对面，林墨发现了一小片区域被人为刮过——铜锈不是自然脱落的，而是被某种尖锐工具刮掉的，露出下面光滑的青铜表面。刮痕很新，是最近才留下的。</p>
+
+  <p class="dialogue">"有人来过。"林墨指着刮痕，"而且就在最近。"</p>
+
+  <p>星诺蹲下来观察刮痕，脸色骤变："这不是普通的刮痕。刮掉铜绿的目的不是为了破坏，是为了让下面的符号暴露出来——让某些特定的元素符号可以被'读取'。"</p>
+
+  <p class="dialogue">"被谁读取？"</p>
+
+  <p class="dialogue">"被昨夜的月光。"星诺站起来，环顾钟楼，"五面铜镜，特定角度的月光，加上被清理出来的元素符号——昨晚古钟'消失'的过程，不只是光学隐身。那是一个'读取'过程。月光通过铜镜聚焦，照射在被刮去铜绿的元素符号上，激活了整个环形序列。"</p>
+
+  <p>林墨恍然大悟，随即脊背发凉："也就是说，昨夜的仪式不是偶然发生的，是有人设计好的。有人在最近刮掉了铜绿，暴露出关键符号，让月光在午夜时分激活它们。"</p>
+
+  <p class="dialogue">"是的。而且那个人很可能知道这口钟的全部秘密——包括地下有什么。"</p>
+
+  <p>两人对视一眼，都从对方眼中看到了凝重。这不是一个偶然发现的秘密，而是一个正在被某人有计划地激活的机关。而他们，撞进了这个计划的中间。</p>
+
+  <p class="dialogue">"我们必须加快速度。"星诺说，"在那个人完成全部激活之前，搞清楚这口钟和地下到底有什么。"</p>
+
+  <p class="dialogue">"从哪里开始？"</p>
+
+  <p>星诺看向古钟正下方的地面——昨晚五面铜镜聚焦光线的交汇点。</p>
+
+  <p class="dialogue">"从地下开始。"</p>
+
+  <div class="know-box chemistry">
+    <div class="know-tag chemistry">&#129514; 化学知识点 · 铜绿与青铜合金</div>
+    <p>铜绿的形成：铜在潮湿空气中与氧气、二氧化碳和水反应，表面会缓慢生成一层绿色的碱式碳酸铜，化学式为 Cu₂(OH)₂CO₃，俗称"铜绿"。这就是为什么古代铜器和铜钟表面常常覆盖着一层绿色。铜绿质地疏松，会逐渐剥落，因此文物修复中常常需要 <span class="eng">protect</span> 铜器表面，防止进一步腐蚀。</p>
+    <p>青铜合金：青铜是铜与锡的合金，是人类最早使用的合金之一。纯铜质地较软，加入锡后硬度和强度大幅提升，更适合铸造工具、兵器和礼器。中国古代的青铜器闻名于世，商周时期的青铜铸造技术达到了极高水平。青铜中有时还会加入铅，以降低熔点、改善铸造流动性。故事中古钟的特殊配方——铜、锡、铅、锌加未知元素——暗示了它并非普通的明代铸造品。</p>
+  </div>
+
+  <p id="ch2-s2" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第二节 · 八卦机关</p>
+
+  <p>当天下午，两人再次来到钟楼。这一次，他们带了手电筒、粉笔和林墨从物理实验室借来的振动探测仪——虽然他知道这东西 <span class="eng">hardly</span> 能探测到地底三十米的信号，但有总比没有强。</p>
+
+  <p class="dialogue">"你从实验室借的？老师不会发现吗？"星诺好奇地问。</p>
+
+  <p class="dialogue">"我是课代表，有 <span class="eng">office</span> 的钥匙。用完还回去就行。"林墨推了推眼镜，"而且我觉得这个 <span class="eng">project</span> 值得冒一点险。如果地下真有东西，我们得 <span class="eng">collect</span> 足够数据才能 <span class="eng">discuss</span> 对策。"</p>
+
+  <p>星诺在古钟正下方的 <span class="eng">floor</span> 上蹲了很久。她的双手贴在青砖上，蓝光不断渗入砖缝，像是在用能量给地下做"CT扫描"。林墨蹲在旁边，看着她专注的侧脸，心里那个压了一整天的问题又冒了出来。</p>
+
+  <p class="dialogue">"找到了。"</p>
+
+  <p>星诺突然开口，声音里带着一丝兴奋。她用粉笔在青砖上画了一个圆圈，圆圈中心正是五面铜镜光线交汇的点。</p>
+
+  <p class="dialogue">"这个位置下面两米处，有一个空腔。不是天然溶洞，是人工修建的 <span class="eng">room</span>。而且——"</p>
+
+  <p>她顿了顿，用蓝光在地面上"画"出一个图形。林墨看清了，那是一个八角形的轮廓，八角形的每一条边上都有一个小圆点。</p>
+
+  <p class="dialogue">"八卦。"</p>
+
+  <p class="dialogue">"什么？"</p>
+
+  <p class="dialogue">"八卦。中国古代的符号系统，八个基本卦象排列成八角形。"林墨推了推眼镜，"你不知道八卦？"</p>
+
+  <p class="dialogue">"我的地球文化数据库里……这部分存储不完整。"</p>
+
+  <p>林墨没有深究这个说法。两人合力撬开那几块松动的青砖，露出下面一层灰色的 <span class="eng">stone</span> 板。石板上积满了灰尘，星诺用能量扫去浮尘，石板上的刻痕逐渐清晰。</p>
+
+  <p>那是一整块青石板，约一米见方，表面刻满了图案和文字。正中央是一个八卦图——乾坤震巽坎离艮兑八个卦象围成一圈，中间是太极阴阳鱼。八卦图的外圈刻着一圈文字，左边是一行化学方程式，右边是一行警告。</p>
+
+  <p>林墨凑近去看那行化学方程式，一个字一个字地念出来：</p>
+
+  <p class="dialogue">"Cu₂(OH)₂CO₃ → 2CuO + CO₂↑ + H₂O……这是铜绿受热分解的方程式。"</p>
+
+  <p class="dialogue">"什么意思？"星诺问。</p>
+
+  <p class="dialogue">"铜绿就是碱式碳酸铜，加热后会分解成氧化铜、二氧化碳和水。氧化铜是黑色的——所以铜器加热后表面会从绿色变成黑色。"</p>
+
+  <p class="dialogue">"这个方程式刻在 <span class="eng">entrance</span> 上，是一种提示。"星诺的手指在八卦图上移动，"铜绿分解——表层剥离，露出内核。就像我们刮掉钟壁上的铜绿，露出下面的符文。这个机关的逻辑和古钟上的'<span class="eng">lock</span>'是一致的。"</p>
+
+  <p class="dialogue">"钟声为钥，元素为锁……"林墨念出右边那行警告，脸色发白，"地下之物，非人非魔。"</p>
+
+  <p>两人沉默了。钟楼里安静得能听见彼此的心跳。</p>
+
+  <p class="dialogue">"非人非魔。"星诺重复了一遍，"四百年前刻下这行字的人，显然知道地下有什么。他用了'非人非魔'这个词，说明那个东西超出了古人的认知范畴。"</p>
+
+  <p class="dialogue">"也许不超出你的认知范畴？"</p>
+
+  <p>星诺没有回答。她把注意力集中在八卦图上，蓝光从她指尖流入刻痕，八卦图的线条亮起幽幽的蓝光。林墨注意到，八个卦象并非同时亮起，而是按照某种顺序逐一闪烁，像是有人在输入密码。</p>
+
+  <p class="dialogue">"这是一个机关 <span class="eng">lock</span>。"星诺说，"八个卦象对应八个输入节点，需要按照正确顺序激活才能打开 <span class="eng">entrance</span>。错误顺序会触发……我不确定，可能是警报，也可能是陷阱。"</p>
+
+  <p class="dialogue">"正确顺序是什么？"</p>
+
+  <p class="dialogue">"提示就在那行方程式里。"星诺闭上眼，蓝光在她脑中高速运转——那是她超强计算力的表现。她将铜绿分解方程式的化学反应过程与八卦图的八个节点逐一对应，寻找逻辑映射。</p>
+
+  <p>Cu₂(OH)₂CO₃ 是反应物，对应起始状态。分解产物是 2CuO、CO₂、H₂O——三种产物，对应三个中间节点。反应需要加热，热量输入对应一个能量节点。总方程式涉及铜、氧、氢、碳四种元素，对应四个元素节点。三加一加四等于八——恰好对应八卦的八个节点。</p>
+
+  <p class="dialogue">"我需要 <span class="eng">calculate</span> 元素映射和卦象的对应关系。"星诺的语速越来越快，"铜对应坤——土生金；氧对应离——火性炎上；氢对应巽——风性轻灵；碳对应震——雷性激荡。产物CuO是固相，对应艮——山；CO₂是气相，对应兑——泽；H₂O是液相，对应坎——水。热能输入对应乾——天。反应顺序是：乾、坤、离、巽、震、艮、兑、坎。"</p>
+
+  <p>林墨听得目瞪口呆。星诺的思维速度快得不可思议，她在几秒钟内完成了元素属性、物质状态、卦象象征意义的三维交叉映射——这种计算量，用纸笔推演至少需要几个小时。</p>
+
+  <p class="dialogue">"你确定？"</p>
+
+  <p class="dialogue">"百分之九十七点三的置信度。"</p>
+
+  <p class="dialogue">"那剩下的百分之二点七呢？"</p>
+
+  <p class="dialogue">"留给未知。毕竟古老的机关总有我们 <span class="eng">hardly</span> 能预见的变量。"</p>
+
+  <p>星诺深吸一口气，将蓝光按照推算出的顺序逐一注入八卦图的八个节点。乾——坤——离——巽——震——艮——兑——坎。每激活一个节点，石板上的刻痕就亮起一段蓝光，像是一条能量回路被逐段接通。</p>
+
+  <p>当最后一个"坎"节点被激活时，整块石板发出一声低沉的"咔嗒"，然后缓缓向下滑移，露出下面一个黑洞洞的 <span class="eng">entrance</span>。一股阴冷潮湿的气流从洞口涌出，带着泥土和金属混合的气味。一条石阶向下延伸，消失在黑暗中。</p>
+
+  <p>林墨用手电筒照进去，光柱被黑暗吞噬，看不到尽头。他感到一阵强烈的次声波从洞口涌出——十五赫兹，比昨晚更强烈。胃部又开始翻涌，恐惧感像潮水般袭来。</p>
+
+  <p>星诺再次握住他的手腕，温暖的能量抵消了次声波的影响。</p>
+
+  <p class="dialogue">"我们不能下去。"林墨喘着气说，"至少现在不能。我们不知道下面有什么，而且那个警告——非人非魔——"</p>
+
+  <p class="dialogue">"你说得对。"星诺也看着那个黑暗的 <span class="eng">entrance</span>，"但机关已经打开，它不会自己关上。而且——"</p>
+
+  <p>她伸出手，蓝光照入洞口，脸色骤变。</p>
+
+  <p class="dialogue">"下面的能量波动比昨晚强了三倍。那个生命体的苏醒速度在加快。如果我们在外面等，也许来不及了。要 <span class="eng">rescue</span> 局面，就必须尽快行动。"</p>
+
+  <p class="dialogue">"来不及什么？"</p>
+
+  <p>星诺转过头，紫色的眼睛在黑暗中像两颗冷星。她看着林墨，目光里有犹豫、有愧疚、有某种他读不懂的复杂情绪。</p>
+
+  <p class="dialogue">"林墨，在我决定要不要 <span class="eng">invite</span> 你走下去之前，有一件事我必须告诉你。"</p>
+
+  <p class="dialogue">"什么事？"</p>
+
+  <p class="dialogue">"关于我是谁。关于我为什么知道这些。关于……我为什么在这里。"</p>
+
+  <p>林墨的心跳漏了一拍。他有一种预感，接下来的话会彻底改变他对这个银发少女的所有认知。但 <span class="eng">finally</span>，他觉得自己一直在等待这一刻。</p>
+
+  <div class="know-box chemistry">
+    <div class="know-tag chemistry">&#129514; 化学知识点 · 铜绿的受热分解</div>
+    <p>铜绿（碱式碳酸铜，Cu₂(OH)₂CO₃）受热时会分解，化学方程式为：Cu₂(OH)₂CO₃ → 2CuO + CO₂↑ + H₂O。反应生成黑色的氧化铜（CuO）、二氧化碳气体（CO₂）和水（H₂O）。这就是为什么铜器加热后表面的绿色铜绿会消失，取而代之的是一层黑色物质。</p>
+    <p>这个反应属于分解反应——一种化合物在特定条件下分解成两种或两种以上新物质的反应。在故事中，古人将这个化学方程式刻在机关入口上，暗含了"分解"和"剥离"的含义：正如铜绿受热分解后露出黑色的氧化铜内核，钟楼地下的秘密也需要"剥离"表面才能触及真相。方程式中的三种产物（固体、气体、液体）恰好对应了物质的三种状态，这也被星诺巧妙地映射到八卦机关的破解逻辑中。</p>
+  </div>
+
+  <p id="ch2-s3" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第三节 · 星诺的秘密</p>
+
+  <p>钟楼里很安静。下午的阳光从破损的 <span class="eng">window</span> 斜射进来，在 <span class="eng">floor</span> 上画出一道金色的光带。石板 <span class="eng">entrance</span> 的黑洞像一只沉默的眼睛，注视着两个站在它面前的少年。</p>
+
+  <p>星诺在石阶边坐下来，银白色的马尾搭在肩上。她没有立刻开口，而是望着洞口出了好一会儿神。林墨也坐下来，安静地等她。他能感觉到，这个 <span class="eng">foreigner</span> 正在做某种艰难的决定。</p>
+
+  <p class="dialogue">"我叫星诺。但这不是我的真名。"</p>
+
+  <p>星诺开口了，声音很轻，像是怕惊动地底的东西。</p>
+
+  <p class="dialogue">"在我的语言里，我的名字发音接近'辰光第七观测者'。星诺是我到了地球之后给自己取的名字——'星'是因为我来自星辰之间，'诺'是因为……我向自己 <span class="eng">promise</span> 过，要找到回家的路。"</p>
+
+  <p>林墨听着，手心开始出汗。他隐约猜到了什么，但不敢确认。</p>
+
+  <p class="dialogue">"我来自一个叫辰光星的星球，距离地球大约四十二光年。我的飞船在三个月前坠毁在翠屏 <span class="eng">mountain</span> 以北的无人区。飞船毁了，通讯设备也坏了，我无法联系母星。我 <span class="eng">travel</span> 了这么远，却几乎不能找到回去的路。我被困在了地球上。"</p>
+
+  <p>她抬起头，看着林墨的眼睛。紫色的瞳孔在阳光下近乎透明。</p>
+
+  <p class="dialogue">"我不是地球人，林墨。我是外星人。"</p>
+
+  <p>钟楼里安静得可以听见灰尘落地的声音。林墨张着嘴，脑子里像是有无数条电路同时短路。他想说些什么，但喉咙像被什么东西堵住了。</p>
+
+  <p>过了很久——也许十秒，也许一 <span class="eng">minute</span>——他终于挤出一句完整的话。</p>
+
+  <p class="dialogue">"所以……你昨天分析红烧肉成分的时候，不是在开玩笑？"</p>
+
+  <p>星诺愣了一下，然后笑了。那是林墨第一次看到她真正放松地笑，眼角弯弯的，像个普通的女孩。</p>
+
+  <p class="dialogue">"不是玩笑。我真的在分析。地球食物的成分对我来说很奇怪，我需要确认安全性。你们的 <span class="eng">environment</span> 有太多我不了解的东西——比如 <span class="eng">pollution</span>，比如食品添加剂，哪些 <span class="eng">harmful</span> 哪些无害，我的数据库里都没有标注。"</p>
+
+  <p class="dialogue">"那你做的'优化版课间操'呢？"</p>
+
+  <p class="dialogue">"也是认真的。你们的锻炼方式效率太低了。我 <span class="eng">prefer</span> 我们星球的高强度训练法。"</p>
+
+  <p>林墨低下头，盯着地面上的八卦图看了好一会儿。他在消化。在重组。在他二十年的认知体系里，"外星人"只存在于科幻小说和电影里。但眼前这个银发女孩，她的蓝光、她的计算力、她对地球常识的无知、她说"不在元素周期表里"时那种理所当然——一切突然都说得通了。</p>
+
+  <p class="dialogue">"你为什么不早点告诉我？"</p>
+
+  <p class="dialogue">"因为我害怕。"星诺低下头，声音小得像自言自语，"在你们的影视节目里，外星人通常没有好结局。我不知道你会不会害怕我，会不会……把我交出去。"</p>
+
+  <p class="dialogue">"交出去？交给谁？"</p>
+
+  <p class="dialogue">"你们的政府。你们的实验室。你们那些研究 <span class="eng">technology</span> 的机构。"</p>
+
+  <p>林墨沉默了一会儿，然后抬起头，认真地看着她。</p>
+
+  <p class="dialogue">"星诺——或者辰光第七观测者——我不知道别人会怎么做。但我不会。"</p>
+
+  <p>星诺猛地抬头，紫色的眼睛里满是意外。</p>
+
+  <p class="dialogue">"你信我？"</p>
+
+  <p class="dialogue">"你昨天在钟楼里用能量帮我挡住次声波的时候，你本可以不管我。你今天选择告诉我真相，说明你信任我。"林墨推了推眼镜，"而且说实话，从你第一天把课间操当仪式开始，我就觉得你不是普通的人。我只是没想到……是不普通到这个程度。"</p>
+
+  <p>星诺的眼眶红了。她飞快地别过头去，不让他看到自己的表情。</p>
+
+  <p class="dialogue">"谢谢你。在地球上，你是第一个知道真相还愿意 <span class="eng">care</span> 我的 <span class="eng">person</span>。"</p>
+
+  <p class="dialogue">"不过，"林墨话锋一转，"你既然是外星人，那你应该比我知道得多。地下那个东西——那个'非人非魔'——你有没有什么线索？"</p>
+
+  <p>星诺的表情重新变得凝重。她站起来，走到 <span class="eng">entrance</span> 边缘，蓝光从掌心探入黑暗中。</p>
+
+  <p class="dialogue">"辰光星的历史档案里记载过一件事。大约四百年前——也就是你们地球的十七世纪初——辰光星向银河系边缘发射了一批探测舱，用于研究不同行星的深层地质能量。其中一枚探测舱在接近地球时偏离了轨道，坠入了地球的地壳深处。"</p>
+
+  <p class="dialogue">"坠入了地壳？那它现在——"</p>
+
+  <p class="dialogue">"就在这口钟的正下方。"</p>
+
+  <p>林墨倒吸一口凉气。</p>
+
+  <p class="dialogue">"那口古老古钟——"</p>
+
+  <p class="dialogue">"不是探测舱本身。探测舱坠入地壳后，辰光星的导航系统记录了坠落坐标。四百年前，有一个人——也许是一个知道坐标的地球人——在这个位置修建了钟楼，铸造了古钟，刻下了符文和机关。他用青铜合金和铜镜阵列构建了一个'监视器'，用来感知地下探测舱的能量状态。"</p>
+
+  <p class="dialogue">"所以那个警告——非人非魔——指的就是探测舱？"</p>
+
+  <p class="dialogue">"不只是探测舱。探测舱里有一个辰光星的生物样本舱，保存着一个休眠态的生命体。它不是地球生物，也不是你们传说中的'魔'。它是一种……能量态生命，以恒星辐射为食。如果它苏醒，在这个星球上没有天敌。这对整个 <span class="eng">environment</span> 来说是极度 <span class="eng">dangerous</span> 的。"</p>
+
+  <p>林墨觉得自己的世界观正在一块一块地碎裂重组。他深吸一口气，努力让自己冷静下来。</p>
+
+  <p class="dialogue">"所以这四百年来，古钟和铜镜阵列一直在监测它的休眠状态。那些次声波——十五赫兹的'呼吸'——就是它的生命信号。"</p>
+
+  <p class="dialogue">"是的。但现在有人在刮掉铜绿、激活符文，人为加速它的苏醒。"星诺的声音发紧，"正常情况下，它的休眠可以再持续几百年。但那些被激活的元素符文在向地下输送能量，像是在给电池充电。昨晚午夜古钟'消失'的那一刻，就是一次大规模的能量传输。"</p>
+
+  <p class="dialogue">"那个人为什么要这么做？"</p>
+
+  <p class="dialogue">"我不知道。但不管是出于什么目的，唤醒一个能量态生命体都是极其危险的。我必须阻止它， <span class="eng">rescue</span> 这个局面。"</p>
+
+  <p>就在这时，脚底的振动突然增强了。不再是若有若无的微弱波动，而是清晰的、有节律的脉冲——像心跳一样，一下，一下，一下。每一次脉冲都伴随着一声低沉的嗡鸣，从 <span class="eng">entrance</span> 深处传来，震得 <span class="eng">stone</span> 壁微微发颤。</p>
+
+  <p>林墨感到心脏不自觉地开始跟着那个节奏跳动，一种深入骨髓的恐惧再次涌上来。星诺立刻握住他的手腕，能量再次涌入，但这一次，她的眉头皱得更紧了。</p>
+
+  <p class="dialogue">"它在加速。"</p>
+
+  <p>蓝光在她掌心涌动，星诺的感知深入地底。三十米，四十米，五十米——她的感知触角不断下探，直到触碰到了那个 <span class="eng">structure</span> 的边缘。一个巨大的八角形空间，石壁上刻满了和古钟上相同的符文，中央是一个透明的容器——里面有什么东西在发光。</p>
+
+  <p>那光，和星诺眼底蓝光的颜色一模一样。</p>
+
+  <p>然后，从地底最深处，传来了一声声音。</p>
+
+  <p>不是次声波，不是嗡鸣，而是一声清晰的、有意识的——</p>
+
+  <p>"咚。"</p>
+
+  <p>像心跳。但不是机械的心跳，是活的。是某种沉睡了四百年之后，终于睁开眼睛的生命体发出的第一声心跳。</p>
+
+  <p>林墨和星诺同时僵住了。两人对视一眼，在彼此的眼中看到了同样的震惊和恐惧。</p>
+
+  <p class="dialogue">"它醒了。"</p>
+
+  <p>星诺的声音很轻，但在寂静的钟楼里，每一个字都像石头砸在地面。</p>
+
+  <p class="dialogue">"不——"林墨的声音发颤，"还没有完全醒。但它已经……有意识了。"</p>
+
+  <p>那声"心跳"之后， <span class="eng">entrance</span> 深处的黑暗似乎变得更浓了。次声波的脉冲越来越强，越来越快，像是某种倒计时。石阶上开始有细碎的石屑簌簌落下，整座钟楼都在微微颤抖。</p>
+
+  <p>星诺站起身来，紫色的眼睛里燃烧着某种决绝的光。她看着那个黑洞洞的入口，又看了看身边的林墨。</p>
+
+  <p class="dialogue">"林墨，你不必跟我下去。这太 <span class="eng">dangerous</span> 了，你只是个普通的地球人——"</p>
+
+  <p class="dialogue">"我跟你下去。"</p>
+
+  <p class="dialogue">"你——"</p>
+
+  <p class="dialogue">"你要阻止它苏醒，对吧？你需要帮手。"林墨打断她，声音虽然还在发抖，但眼神前所未有地坚定，"而且你在地球上的 <span class="eng">classmate</span> 和朋友，就我一个。我 <span class="eng">promise</span> 过要发现真相的。这场 <span class="eng">adventure</span>，我不能只当旁观者。"</p>
+
+  <p>星诺看着他，沉默了两秒，然后微微笑了。那笑容里有感激，有担忧，也有一丝释然——在这颗陌生的星球上，她终于不再是一个人了。</p>
+
+  <p class="dialogue">"好。那就一起。要 <span class="eng">brave</span> 一点。"</p>
+
+  <p>两人并肩站在 <span class="eng">entrance</span> 边缘，面前是通往地底三十米的黑暗石阶。身后是午后的阳光和普通的校园，前方是四百年的古老秘密和一个正在苏醒的能量态生命。</p>
+
+  <p>就在林墨迈出第一步的时候，地底深处又传来一声低沉的"心跳"——这一次，比上一次更响，更近，更清晰。</p>
+
+  <p>仿佛在回应他们的到来。</p>
+
+  <div class="know-box history">
+    <div class="know-tag history">&#128218; 历史知识点 · 明代铜钟与万历十八年</div>
+    <p>故事中的古钟铸造于明代万历十八年（公元1590年）。万历是明神宗朱翊钧的年号，他在位时间为1573年至1620年，是明朝在位时间最长的皇帝。万历十八年处于万历中期，这一时期明朝社会经济发展但朝政已现颓势。</p>
+    <p>明代是中国铜钟铸造技术的重要时期。铜钟在古代有多种用途：寺庙的梵钟用于报时和宗教仪式，城市钟楼的钟用于城市报时，还有一些钟作为礼器或纪念物。明代铸造大钟的工艺已经很成熟，著名的大钟寺永乐大钟（铸造于永乐年间，重约46吨）就是明代铜钟铸造技术的巅峰之作。古代铜钟多采用泥范法或失蜡法铸造，以铜、锡、铅为主要成分，配方经过长期实践优化，追求声音宏亮悠远、钟体坚固耐久的最佳平衡。</p>
+    <p>故事中古钟的特殊之处在于它使用了非标准的合金配方，并刻有化学元素符号和未知符号——这暗示它的铸造者并非普通的明代工匠，而是一个掌握了远超当时科技水平知识的人。四百年前的1590年，正是故事中辰光星探测舱坠落地球的时间节点，古钟的铸造者很可能是第一个发现并试图封印地下秘密的人。</p>
+  </div>
+</section>
+
+<section id="ch3">
+  <div class="chapter-divider"><span class="chapter-num">第三章</span></div>
+  <h1>第三章 · 历史回响</h1>
+  
+  <p id="ch3-s1" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第一节 · 校史馆的尘封档案</p>
+  
+  <p>清晨的阳光透过晨星中学教学楼走廊的玻璃窗，在地面上投下一格一格的光影。林墨推了推鼻梁上厚厚的眼镜，手里攥着昨晚在钟楼里抄下的笔记，脚步匆匆地穿过走廊。他身旁跟着一个扎着高马尾的女生——星诺，作为这学期唯一的<span class="eng">foreigner</span>，她正歪着头，对走廊<span class="eng">wall</span>上张贴的每一张海报都投以极大的好奇。</p>
+  
+  <p class="dialogue">"林墨，你说的那个'校史馆'，是不是就是你们地球人存放<span class="eng">ancient</span>物品的地方？"</p>
+  
+  <p class="dialogue">"差不多吧，就是学校的<span class="eng">museum</span>，收藏一些跟学校有关的旧东西。"</p>
+  
+  <p>星诺的眼睛瞬间亮了起来，脚步也加快了几分。</p>
+  
+  <p class="dialogue">"<span class="eng">wonderful</span>！在辰光星上，所有的信息都储存在量子晶格中，从来没有人会把旧东西放在一个<span class="eng">room</span>里供人观看。你们地球人真是一种<span class="eng">strange</span>又<span class="eng">lovely</span>的生物——明明可以用更高效的方式记录<span class="eng">history</span>，却偏偏喜欢把破破烂烂的东西摆出来。"</p>
+  
+  <p>林墨哭笑不得地看了她一眼。</p>
+  
+  <p class="dialogue">"那叫文化传承，懂不懂？而且很多古物本身就有研究价值。行了，到了。"</p>
+  
+  <p>校史馆位于行政楼一层的尽头，一扇深棕色的木<span class="eng">door</span>半掩着。门牌上写着"晨星中学校史陈列馆"，字迹已经有些褪色。林墨轻轻推开<span class="eng">door</span>，一股陈旧的纸墨气息扑面而来。</p>
+  
+  <p>馆内空间不大，约一间普通教室的面积。靠墙的玻璃展柜里陈列着黑白照片、泛黄的奖状、老旧的校徽和几本线装校刊。正中央立着一座晨星中学微缩模型，模型旁边是一面荣誉墙，挂满了历届毕业生的合影。阳光从唯一的一扇<span class="eng">window</span>斜射进来，照亮了<span class="eng">floor</span>上细小的尘埃。星诺注意到展柜里还有一块刻着<span class="eng">dragon</span>纹的青石碑拓片，看起来像是<span class="eng">mountain</span>上道观的遗物。</p>
+  
+  <p class="dialogue">"这些……都是真的吗？"</p>
+  
+  <p>星诺走近一个展柜，几乎是把脸贴在玻璃上，手指不自觉地在玻璃表面划过——那是她试图用自己的<span class="eng">ability</span>扫描物体内部结构的习惯性动作。展柜里是一张民国时期的校舍老照片，画面上是一座青砖灰瓦的院落，门口挂着"晨星学堂"的牌匾。</p>
+  
+  <p class="dialogue">"当然是真的，这可是学校一九二几年就有的东西了。在你们辰光星上，这大概比一块<span class="eng">stone</span>还不值钱吧？你别用那种看外星标本的眼神看它们好吗？"</p>
+  
+  <p class="dialogue">"可我确实是外星人啊。"</p>
+  
+  <p>林墨被噎了一下，决定不再接这个话茬。他从书包里掏出一块手帕，擦了擦额头上的汗。今天他们的<span class="eng">plan</span>很简单——把玄钟子的来龙去脉<span class="eng">find out</span>。</p>
+  
+  <p class="dialogue">"我们今天是来<span class="eng">find out</span>那口古钟的来历的。昨晚在钟楼地下看到的那些符文和化学方程式，还有那个'玄钟子'——我赌校史馆的档案里肯定有关于他的记载。"</p>
+  
+  <p class="dialogue">"那你打算怎么找？这里的东西又没有量子检索接口。"</p>
+  
+  <p class="dialogue">"用最原始的方法——翻书。"</p>
+  
+  <p>林墨走向角落里一排铁皮书架，上面整齐地码放着各类校史资料。他抽出几本厚重的档案册，封面上落满了灰尘。星诺好奇地凑过来，看着他一页一页地翻阅。</p>
+  
+  <p class="dialogue">"你们地球人找资料的方式真是……"<span class="eng">hard</span>，"星诺斟酌了一下用词，"在我的星球上，只需要一个念头就能调取所有信息。"</p>
+  
+  <p class="dialogue">"那你倒是用你的超能力帮帮我啊。"</p>
+  
+  <p>星诺眨了眨眼，伸出手掌，指尖泛起淡淡的银蓝色光芒。她的瞳孔微微收缩，仿佛在读取某种看不见的数据流。</p>
+  
+  <p class="dialogue">"我扫描了一下这个<span class="eng">room</span>里所有的纸质文献，信息量很大，但排列方式太混乱了……等等——"</p>
+  
+  <p>她的表情忽然凝重起来。</p>
+  
+  <p class="dialogue">"有什么问题？"</p>
+  
+  <p class="dialogue">"这些书架上的资料，有一部分的摆放位置跟其他部分不一样。"</p>
+  
+  <p>林墨一愣，走到星诺身边。星诺指着第三排书架最底层的一本深蓝色封面的线装本。</p>
+  
+  <p class="dialogue">"这本书被翻动过，而且最近才被放回去。你看，它周围的灰尘分布不均匀——书脊上有手指触碰过的痕迹，而旁边几本就没有。"</p>
+  
+  <p>林墨蹲下身仔细一看，果然如此。那本深蓝色封面的线装本微微往外凸出了不到一厘米，与旁边码放整齐的其他档案形成了微妙的落差。他用指尖抹了一下书脊，指腹上沾了一道清晰的灰痕——是新鲜的指印留下的。</p>
+  
+  <p class="dialogue">"有人在我们之前来过这里，而且找的很可能就是同一类资料。"</p>
+  
+  <p>这个发现让两人都紧张了起来。林墨小心翼翼地抽出那本线装本，封面上用毛笔写着《晨星中学沿革志·建校前篇》。他翻开第一页，泛黄的宣纸上工整地记录着学校所在地的历史变迁。</p>
+  
+  <p>他们一页页翻过去，大部分内容是关于民国时期建校的过程。但当翻到中间某一页时，林墨的手停住了。</p>
+  
+  <p class="dialogue">"你看这里——'本校所在地，明万历年间原为玄清观，观主玄钟子，本名不详，精通炼丹之术，于万历十八年铸铜钟一口，置于观内钟楼'。"</p>
+  
+  <p>星诺凑过来看，目光在"万历十八年"四个字上停留了片刻。</p>
+  
+  <p class="dialogue">"万历十八年，换算成地球公历是1590年——跟钟楼上刻的年份完全吻合。这个'玄钟子'就是铸钟的人？"</p>
+  
+  <p class="dialogue">"不只是铸钟的人。你看后面还有——'玄钟子通晓天文历法、金石之学，曾著《钟鼎符录》一书，后不知所终，玄清观亦于明末荒废'。"</p>
+  
+  <p class="dialogue">"《钟鼎符录》……钟上的符文，鼎上的铭文……这本书会不会就是解读那些符文的钥匙？"</p>
+  
+  <p>林墨激动地往后翻，却发现接下来连续三页的边缘有不规则的撕裂痕迹——有人撕走了部分内容。</p>
+  
+  <p class="dialogue">"被人撕掉了……"</p>
+  
+  <p>星诺的眉头皱了起来。她再次启动了扫描能力，银蓝色的光在她瞳孔深处流转。</p>
+  
+  <p class="dialogue">"撕裂痕迹的纤维氧化程度显示，这些页面是在大约两周前被撕掉的。两周前——正是学校新学期开学的时候。"</p>
+  
+  <p>两人对视一眼，都从对方眼中看到了凝重。有人在两周前就来过校史馆，找到了关于玄钟子的记载，并且撕走了最关键的那几页。这个人显然不想让别人<span class="eng">discover</span>同样的秘密。林墨意识到，他们面对的不仅仅是一个普通的<span class="eng">person</span>，而是一个有备而来的对手。</p>
+  
+  <p class="dialogue">"这不是普通的<span class="eng">ordinary</span>破坏，"星诺低声说，"这是有人在系统地清除信息。就像……有人在下一盘很大的棋。"</p>
+  
+  <p>林墨合上档案册，指尖有些发凉。晨星中学看起来只是一所平平无奇的高中，但它的地基之下，似乎埋藏着一个远比任何人想象中都更深、更<span class="eng">ancient</span>的秘密。而那个秘密，正有人在暗中觊觎。</p>
+  
+  <div class="know-box history">
+    <div class="know-tag history">&#128218; 历史知识点 · 道教炼丹术与古代化学</div>
+    道教炼丹术是中国古代方术之一，始于战国，盛于汉唐，至明代仍有传承。炼丹术士试图通过炼制丹药求得长生不老，虽然这一目标未能实现，但在炼丹过程中积累的大量化学知识——如汞、铅、硫等物质的性质，以及蒸馏、升华、焙烧等操作技术——客观上推动了中国古代化学的发展。炼丹术使用的器具多为铜制或青铜制的鼎、炉，与青铜铸造技术密切相关。明代道士兼炼丹术士的身份并不罕见，许多道观都设有专门的炼丹房。火药的发明便源于炼丹过程中的偶然发现，这是炼丹术对世界文明最重要的贡献之一。
+  </div>
+  
+  <p id="ch3-s2" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第二节 · 玄钟子与天工开物</p>
+  
+  <p>当天下午，林墨和星诺没有去上自习课，而是躲进了学校图书馆的角落。林墨从书包里摊开了一堆资料——校史馆抄录的笔记、钟楼符文的手绘拓片，以及他刚刚从图书馆借来的几本厚重的参考书。这是一项需要耐心和细心的<span class="eng">project</span>，他们必须<span class="eng">collect</span>尽可能多的线索才能拼凑出真相。</p>
+  
+  <p class="dialogue">"我在图书馆的数据库里检索了'玄钟子'这个名字，结果几乎为零。这个人就像从<span class="eng">history</span>里蒸发了一样，除了校史馆那本沿革志上的寥寥数语，没有任何其他记载。"</p>
+  
+  <p class="dialogue">"一个能铸造带有化学元素符文铜钟的道士，在正史中却毫无记录——这本身就说明他刻意隐去了自己的身份。"</p>
+  
+  <p>星诺坐在林墨对面，面前摊开的是一本《中国古代科学技术史》。她的阅读速度极快，得益于她超强的<span class="eng">ability</span>，几乎是目光扫过就能记住整页内容。但此刻她的表情却越来越困惑。</p>
+  
+  <p class="dialogue">"林墨，你看这一段。"</p>
+  
+  <p>她指着书中关于明代科技的一节。书页上印着一幅插图，是宋应星所著《天工开物》中的一页——"冶铸"篇，详细描绘了青铜钟的铸造工艺。</p>
+  
+  <p class="dialogue">"《天工开物》成书于崇祯十年，也就是1637年。而玄钟子铸钟是在万历十八年，1590年。时间上对得上——如果玄钟子活到崇祯年间，他完全有可能与宋应星有过交集。"</p>
+  
+  <p class="dialogue">"你的意思是……"</p>
+  
+  <p class="dialogue">"看这里，"星诺翻到另一页，"《天工开物》'冶铸'篇中有一段关于铜钟合金配比的记载：'钟以铜为主，杂以锡、铅，其色青苍，声远而长。'但这段话后面有一个很<span class="eng">strange</span>的注释——'另有秘法，配以五金，可镇地脉'。这个'秘法'在其他版本里都被删掉了，只有这个图书馆收藏的明代初刻本上还保留着。"</p>
+  
+  <p>林墨凑过去细看，果然，在正文旁边有一行蝇头小字批注，墨色比正文略浅，像是后人补注的。</p>
+  
+  <p class="dialogue">"'配以五金，可镇地脉'……五金，在古代炼丹术语里指的是金、银、铜、铁、锡五种金属。'镇地脉'……镇，镇压、封印的意思。"</p>
+  
+  <p class="dialogue">"也就是说，玄钟子铸造那口钟，根本不是为了报时或者宗教仪式，而是为了——"</p>
+  
+  <p class="dialogue">"封印。"</p>
+  
+  <p>这个词从林墨嘴里说出来的时候，他感到脊背一阵发凉。他想起了钟楼上那些符文——化学元素符号和合金配方的混合体。那些不是装饰，也不是铸造者的签名，而是一个用化学语言编码的封印阵。</p>
+  
+  <p class="dialogue">"现在我明白了。"</p>
+  
+  <p>星诺伸出右手，掌心向上。一团银蓝色的全息光影在她手掌上方凝聚，逐渐构成了一个三维立体的钟体模型。模型表面浮现出密密麻麻的符文，在她的操控下缓缓旋转。</p>
+  
+  <p class="dialogue">"昨晚我用<span class="eng">energy</span>扫描了整口钟的内部结构。这些符文的排列不是随机的，它们形成了一个精密的封印网络。你看——"</p>
+  
+  <p>她用左手在全息图上划了一下，符文重新排列成一张网状结构图。林墨虽然看不懂那些符文的具体含义，但他能看出这张网呈现出某种对称的几何图案。</p>
+  
+  <p class="dialogue">"这些符文分为三层。外层是化学元素符号——Cu、Sn、Pb、Fe、Au，对应青铜合金中的铜、锡、铅、铁和微量的金。中层是合金配比的数据，用一种类似十六进制的编码方式记录。内层……"</p>
+  
+  <p>星诺的表情变得严肃起来。</p>
+  
+  <p class="dialogue">"内层是一组共振频率参数。15Hz。就是昨晚我们检测到的那道次声波的频率。这不是巧合——这口钟本身就是一台精密的声学共振装置，它的合金配比、厚度分布、几何形状，全部是为了在15Hz这个频率上产生稳定的共振。"</p>
+  
+  <p class="dialogue">"等等，你的意思是，这口钟在四百年前就被设计成了15Hz的共振器？那个年代的人怎么可能知道次声波？"</p>
+  
+  <p class="dialogue">"这就是最让我感到<span class="eng">curious</span>的地方。玄钟子要么是一个远超那个时代的天才，要么……他接触过某种不属于那个时代的知识。"</p>
+  
+  <p>林墨沉默了。他想起星诺说过，15Hz的次声波不是自然产生的——有人在利用古钟的共振结构制造次声波。而钟体表面的铜绿被人为刮掉，露出了符文……这与<span class="eng">modern</span> <span class="eng">technology</span>完全无关，有人在用最原始的手段破坏封印。</p>
+  
+  <p class="dialogue">"我突然想到一个问题。"</p>
+  
+  <p class="dialogue">"什么？"</p>
+  
+  <p class="dialogue">"铜绿。你昨晚说钟体表面的铜绿被人为刮掉了，对吧？铜绿是碱式碳酸铜，是铜在空气中长期氧化的产物。如果铜绿覆盖在符文表面，它实际上起到了一层隔绝层的作用——阻止符文与外界发生进一步的化学反应。"</p>
+  
+  <p>星诺的目光骤然锐利起来。</p>
+  
+  <p class="dialogue">"你的意思是——刮掉铜绿不只是为了看清符文，而是为了让符文暴露在空气中，加速某种化学反应？"</p>
+  
+  <p class="dialogue">"对！我昨晚回去查了一下。碱式碳酸铜在加热或酸性条件下会分解，但在常温常压的空气中是相对稳定的。可是如果有人刻意刮掉它，让符文表面的裸露金属直接接触空气中的水分和二氧化碳，铜会重新开始氧化——但这个过程会消耗符文表面的微量锡和铅，改变合金的配比。"</p>
+  
+  <p class="dialogue">"改变配比……就会改变共振频率……"</p>
+  
+  <p class="dialogue">"就会破坏封印。"</p>
+  
+  <p>两人同时沉默了。这个推理链条严丝合缝——有人在系统性地刮掉铜绿，目的不是研究符文，而是通过改变合金表面成分来破坏封印的声学结构。这不是一时兴起的行为，而是一个精心策划的、需要耐心和知识的长期行动。</p>
+  
+  <p class="dialogue">"这个人很<span class="eng">brave</span>，"星诺低声说，"也很危险。他知道封印的原理，知道如何破坏它，而且已经行动了至少好几个月。我们必须尽快<span class="eng">discuss</span>一个对策来<span class="eng">protect</span>学校里的每一个人。"</p>
+  
+  <p class="dialogue">"更重要的是，这个人一定跟学校有关。能在钟楼里长时间操作而不被发现，能进入校史馆撕走关键页面——他就在我们身边。"</p>
+  
+  <p>窗外传来下课铃声，学生们涌出教室的喧闹声隐隐约约地传进来。林墨望着窗外的操场，那些嬉笑打闹的同学看起来和平时没什么两样，但他知道，在某个看不见的角落里，有人正在下一盘危险的棋。</p>
+  
+  <div class="know-box chemistry">
+    <div class="know-tag chemistry">&#129514; 化学知识点 · 铜绿的性质与分解反应</div>
+    铜绿，化学名称为碱式碳酸铜，化学式为Cu₂(OH)₂CO₃，是铜在潮湿空气中与氧气、二氧化碳和水共同作用生成的绿色锈蚀物。铜绿不溶于水，但溶于酸，在加热条件下会分解为氧化铜（CuO）、二氧化碳（CO₂）和水（H₂O），反应方程式为：Cu₂(OH)₂CO₃ → 2CuO + CO₂↑ + H₂O。铜绿的形成本身就是一个缓慢的化学过程，体现了金属活动性顺序中铜的性质——铜的金属活动性较弱，在常温下不与稀盐酸、稀硫酸反应，但能与空气中的氧气、二氧化碳和水缓慢反应生成铜绿。在金属活动性顺序表中，铜排在氢的后面，属于较不活泼的金属，这也是青铜器能够保存数千年的原因之一。
+  </div>
+  
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 声波的传播与频率</div>
+    声波是一种机械波，由物体振动产生，通过介质（气体、液体或固体）以纵波的形式传播。声波的频率指单位时间内振动的次数，单位为赫兹（Hz）。人耳能听到的声波频率范围约为20Hz至20000Hz；低于20Hz的声波称为次声波，高于20000Hz的称为超声波。次声波虽然无法被人耳感知，但因其频率与人体某些器官的固有频率相近（如内脏约4-8Hz，头部约8-12Hz），强次声波会引起人体器官共振，导致恶心、眩晕、焦虑等生理反应，严重时甚至危及生命。声波的传播需要介质，在真空中无法传播；在不同介质中传播速度不同——在空气中约340m/s，在水中约1500m/s，在钢铁中约5200m/s。频率越低的声波，波长越长，绕射能力越强，传播距离也越远，这也是次声波能够传播很远且难以被障碍物阻挡的原因。
+  </div>
+  
+  <p id="ch3-s3" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第三节 · 封印的真相</p>
+  
+  <p>放学后，林墨和星诺再次来到校史馆。这一次，他们带了更充分的准备——林墨背着笔记本电脑和一台便携式电子显微镜，星诺则在自己的手腕上激活了一个微型全息分析仪。林墨在心里暗暗<span class="eng">promise</span>自己，今天一定要把真相查个水落石出。这场<span class="eng">adventure</span>已经远远超出了他作为一个普通高中生的想象。</p>
+  
+  <p class="dialogue">"今天我们的目标只有一个——把校史馆里所有跟玄钟子、玄清观和那口钟有关的资料全部翻一遍，找出被人撕掉的那几页到底写了什么。"</p>
+  
+  <p class="dialogue">"直接用我的扫描能力不行吗？"</p>
+  
+  <p class="dialogue">"不行。你的扫描只能读取现存的信息，被撕掉的页面上的内容已经不存在了。但残留的撕裂边缘可能还留有墨迹的化学痕迹——如果运气好的话，我们能根据上一页和下一页的内容推断出被撕掉的部分。"</p>
+  
+  <p>星诺露出了一个佩服的表情。</p>
+  
+  <p class="dialogue">"你们地球人虽然技术落后，但推理能力倒是不错。"</p>
+  
+  <p class="dialogue">"……你能不能不要每次夸人都带一个'虽然'？"</p>
+  
+  <p>两人分头行动。林墨负责仔细检查那本《晨星中学沿革志·建校前篇》的撕裂痕迹，星诺则用全息分析仪扫描书架上所有可能与玄钟子有关的文献。</p>
+  
+  <p>半个小时后，林墨的笔记本上已经写满了密密麻麻的推演。他根据被撕掉页面前后的内容，大致还原了缺失部分的信息。这项工作虽然<span class="eng">hard</span>，但他的物理课代表头脑派上了用场。</p>
+  
+  <p class="dialogue">"被撕掉的第一页，前文讲的是玄钟子在玄清观铸钟的过程，后文接的是玄清观在明末荒废的原因。所以中间被撕掉的内容，很可能是关于铸钟之后发生了什么——也就是说，关于'地下之物'的记载。"</p>
+  
+  <p class="dialogue">"第二页的前文是关于玄清观荒废的，后文直接跳到了民国建校。中间被撕掉的可能是玄清观荒废的真正原因——以及封印的具体细节。"</p>
+  
+  <p class="dialogue">"第三页——"</p>
+  
+  <p>林墨停顿了一下，眉头紧锁。</p>
+  
+  <p class="dialogue">"第三页最关键。前文是民国建校时发现地下空间的记载，后文是校规校训。被撕掉的这一页，很可能记录了民国时期的人是否打开过那个地下空间，以及他们看到了什么。"</p>
+  
+  <p class="dialogue">"也就是说，有人把所有关于'地下之物'的直接记载都撕掉了？"</p>
+  
+  <p class="dialogue">"不只是撕掉。你看这些书架上其他资料的排列——"星诺指着这座<span class="eng">building</span>里所有书架上的资料。</p>
+  
+  <p>星诺走过来，指着她已经扫描完毕的书架。</p>
+  
+  <p class="dialogue">"我用全息分析仪交叉比对了整个校史馆的文献。这本沿革志不是唯一被动过手脚的。还有三本资料——《晨星中学基建工程志》《校产登记簿》和一本没有封面的手写笔记——都被人篡改过。有些页面被替换成了内容相近但关键信息不同的版本，有些直接缺失了。"</p>
+  
+  <p class="dialogue">"替换？"</p>
+  
+  <p class="dialogue">"对。纸张的纤维结构和墨迹的化学成分不一致。原版用的是民国时期的宣纸和松烟墨，替换版用的是现代宣纸和碳素墨水。差别很细微，肉眼几乎看不出来，但在全息分析仪下无所遁形。"</p>
+  
+  <p>林墨倒吸一口凉气。这不仅仅是撕掉几页纸那么简单——有人系统地篡改了校史馆的资料，用伪造的版本替换了原始记录，目的就是掩盖关于地下空间和"地下之物"的全部信息。<span class="eng">finally</span>，所有的线索都指向同一个结论。一个让人感到<span class="eng">curious</span>又恐惧的结论。</p>
+  
+  <p class="dialogue">"这个人太<span class="eng">careful</span>了。他不是临时起意，而是花了大量时间和精力来做这件事。他知道哪些资料需要销毁，哪些需要篡改，哪些可以保留——这说明他对封印的了解非常深入。"</p>
+  
+  <p class="dialogue">"而且他一定有进入校史馆的权限。校史馆平时是锁门的，钥匙在教务处和校长办公室各有一把。能在不被发现的情况下反复进入……"</p>
+  
+  <p>林墨的话还没说完，校史馆的门忽然被推开了。两人同时一惊，下意识地挡住了面前的资料。</p>
+  
+  <p>走进来的是一个年轻男人，二十六七岁的样子，穿着一件深灰色的衬衫，鼻梁上架着一副金丝边眼镜，手里拿着一串钥匙。他的五官轮廓分明，嘴角挂着一丝淡淡的微笑，但那笑容并没有抵达眼睛——他的目光在扫过林墨和星诺时，有一瞬间变得极其锐利，随即又恢复了温和。</p>
+  
+  <p class="dialogue">"两位同学，放学了还在校史馆用功啊？"</p>
+  
+  <p class="dialogue">"苏……苏老师！"</p>
+  
+  <p>林墨认出了来人——苏铭，这学期新来的物理老师。他教高二的物理课，才来了不到两周，但已经在学生中有了些名气，因为他的课讲得深入浅出，而且总喜欢在课堂上穿插一些"超纲"的内容，比如声学共振和材料科学。作为高二（三）班的<span class="eng">classmate</span>们公认的明星教师，苏铭的<span class="eng">entrance</span>总是引人注目。</p>
+  
+  <p class="dialogue">"林墨是吧？高二（三）班的物理课代表。"</p>
+  
+  <p>苏铭的目光在林墨手中的笔记本上停留了一瞬，又移向星诺。</p>
+  
+  <p class="dialogue">"这位是……"</p>
+  
+  <p class="dialogue">"星诺，转学生，刚来一周。"</p>
+  
+  <p class="dialogue">"哦，新同学。适应得怎么样？晨星中学的课程<span class="eng">hard</span>不<span class="eng">hard</span>？"</p>
+  
+  <p class="dialogue">"还好，我觉得挺有趣的。"</p>
+  
+  <p>星诺礼貌地笑了笑，但她悄悄碰了碰林墨的手肘——那是他们约定好的暗号，意思是"这个人有问题"。在苏铭推门进来的那一瞬间，星诺的全息分析仪捕捉到了他身上携带的微量金属残留——青铜粉末，成分与钟楼上刮掉的铜绿一致。</p>
+  
+  <p class="dialogue">"苏老师怎么也来校史馆了？"</p>
+  
+  <p class="dialogue">"哦，我在准备一个关于<span class="eng">ancient</span>科技的课外<span class="eng">activity</span>，想来找点素材。对了——"</p>
+  
+  <p>苏铭的目光不经意地扫过墙上一幅老照片——那是晨星中学旧校区钟楼的全景照，拍摄于上世纪五十年代。照片里的钟楼比现在完整得多，穹顶上的铜钟清晰可见。</p>
+  
+  <p class="dialogue">"你们学校那口老钟，挺有名的吧？我听说有些年头了。"</p>
+  
+  <p class="dialogue">"是啊，万历年间铸的，快四百五十年了。"</p>
+  
+  <p class="dialogue">"四百五十年……"<span class="eng">wonderful</span>，"苏铭若有所思地点了点头，"一口钟能保存这么久，说明它的合金配比一定很<span class="eng">special</span>。回头有机会的话，我想带学生去钟楼做个实地考察，研究一下声学共振。林墨，你是物理课代表，到时候你来帮我组织？"</p>
+  
+  <p class="dialogue">"好……好的，苏老师。"</p>
+  
+  <p>苏铭笑了笑，走到书架前随手抽了一本书翻了翻，又放了回去。他在校史馆里转了一圈，大约待了十分钟就离开了。临走时，他回头看了星诺一眼，目光中带着一种难以捉摸的意味。</p>
+  
+  <p class="dialogue">"星诺同学，你身上有一种很特别的气质，像是从很远的地方来的。"</p>
+  
+  <p>星诺的心跳漏了一拍，但她的脸上没有露出任何破绽。</p>
+  
+  <p class="dialogue">"谢谢苏老师，我是从很远的地方转学来的。"</p>
+  
+  <p>苏铭走后，校史馆恢复了安静。林墨长出一口气，发现自己的后背已经被冷汗浸透了。他们算<span class="eng">lucky</span>——苏铭似乎没有注意到他们在调查什么。但如果他在<span class="eng">weekend</span>再来检查，一切都可能暴露。</p>
+  
+  <p class="dialogue">"你刚才检测到了什么？"</p>
+  
+  <p class="dialogue">"他手上残留着青铜微粒——跟钟楼上被刮掉的铜绿成分完全一致。而且……"</p>
+  
+  <p>星诺的声音压得很低。</p>
+  
+  <p class="dialogue">"他的心跳在我的扫描下出现了异常。当他看到钟楼那张照片的时候，心率从每分钟72次骤升到95次——他在说谎。他对那口钟的兴趣，远远不止'课外<span class="eng">activity</span>'那么简单。"</p>
+  
+  <p>林墨握紧了拳头。一个新来的物理老师，手上沾着钟楼的铜绿粉末，对古钟有着异乎寻常的关注，而且——他来校史馆真的是为了找素材吗？还是为了检查有没有人像他们一样在<span class="eng">explore</span>同样的秘密？每一<span class="eng">minute</span>的犹豫都可能让他们失去先机。</p>
+  
+  <p class="dialogue">"苏铭……他到底是什么人？"</p>
+  
+  <p>窗外的天色暗了下来，暮色中的晨星中学笼罩在一层淡淡的阴影中。远处的钟楼在夕阳的余晖中投下长长的影子，像一根指向地心的指针。而在那根指针的尽头，在四百年的封印之下，有什么东西正在缓缓睁开眼睛。当它完全<span class="eng">arrive</span>的那一刻，一切都将来不及了。</p>
+  
+  <div class="know-box history">
+    <div class="know-tag history">&#128218; 历史知识点 · 明代科技与《天工开物》</div>
+    明代是中国古代科技发展的重要时期，涌现了多部具有世界影响力的科技著作。宋应星所著《天工开物》（1637年）被誉为"中国17世纪的工艺百科全书"，全书共十八卷，详细记载了农业、手工业的生产技术，包括冶铸、锻造、陶瓷、纺织、造纸、火器等领域。其中"冶铸"篇系统记录了钟、鼎、钱等铜器的铸造工艺和合金配比，是研究中国古代冶金技术的重要文献。与《天工开物》并称明代科技三大著作的还有李时珍的《本草纲目》（1578年，药物学）和徐光启的《农政全书》（1639年，农学）。明代道教炼丹术虽已走向衰落，但炼丹术士积累的化学知识和冶金技术仍在民间流传，与《天工开物》中记载的铸造工艺存在一定的传承关系。青铜铸造在中国有数千年历史，从商周时期的大型礼器到明代的铜钟，合金配比技术（铜锡铅三元合金）不断精进，反映了古代工匠对材料性能的深刻理解。
+  </div>
+</section>
+
+<section id="ch4">
+  <div class="chapter-divider"><span class="chapter-num">第四章</span></div>
+  <h1>第四章 · 地下迷宫</h1>
+  
+  <p id="ch4-s1" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第一节 · 杠杆与滑轮</p>
+  
+  <p>星期六凌晨一点，整个晨星中学沉入了最深的寂静。月光在操场上铺了一层薄薄的银霜，钟楼的剪影在夜空中像一根黑色的针。这座<span class="eng">ancient</span> <span class="eng">building</span>在地面上看起来平平无奇，但它的下面藏着一个沉睡了四百年的秘密。</p>
+  
+  <p>林墨和星诺站在钟楼地下的密室入口前。那扇刻着化学方程式的石门已经在前天晚上被他们找到了开启的方法——按照符文的提示，需要在午夜钟声响起的同时，将手掌按在"Cu₂(OH)₂CO₃→2CuO+CO₂+H₂O"这个方程式中的"CO₂"三个字符上。方程式代表了铜绿的分解，而二氧化碳是分解产物中唯一以气体形式释放的——"钟声为钥，元素为锁"，钥匙就是钟声，锁就是化学反应。</p>
+  
+  <p>午夜的钟声准时响起，古钟发出低沉悠长的嗡鸣。星诺将手掌按在石门上，银蓝色的能量从她掌心渗入石壁，沿着符文的纹路流淌。石门发出沉闷的震动声，缓缓向两侧滑开，露出了一条向下延伸的石阶。</p>
+  
+  <p class="dialogue">"准备好了吗？"</p>
+  
+  <p class="dialogue">"说实话，在辰光星上，进入一个未知的地下空间只需要启动空间扫描就行。你们地球人非要亲自走进去——这种<span class="eng">adventure</span>方式真的很原始。在我们星球上，这种<span class="eng">explore</span>任务都是交给机器人完成的。"</p>
+  
+  <p class="dialogue">"你要是害怕就直说。"</p>
+  
+  <p class="dialogue">"谁说我害怕了？我只是觉得你们的方式很低效。走吧。"</p>
+  
+  <p>石阶很陡，向下延伸了大约三层楼的高度。<span class="eng">wall</span>上每隔几米就嵌着一颗拳头大小的发光<span class="eng">stone</span>珠，散发着幽幽的青白色光芒——林墨检查了一下，这些石珠的主要成分是萤石（CaF₂），其中掺杂了微量的放射性元素，利用辐射激发萤石发光的原理提供照明。这个设计至少有四百年的<span class="eng">history</span>，但照明效果依然稳定。</p>
+  
+  <p class="dialogue">"四百年前的天然夜灯……这个玄钟子还真有点东西。"</p>
+  
+  <p class="dialogue">"在我们星球上这叫荧光材料，是很基础的技术。不过考虑到这是四百年前的地球，确实还算——嗯，<span class="eng">clever</span>。"</p>
+  
+  <p class="dialogue">"你刚才是不是想说'还不错'但又觉得太给地球人面子了？"</p>
+  
+  <p class="dialogue">"被你发现了。"</p>
+  
+  <p>石阶的尽头是一条横向的甬道，宽约两米，高约三米。甬道用青砖砌成，拱顶结构稳固。两人沿着甬道走了大约五十米，前方出现了一堵墙——不，不是墙，而是一扇巨大的石<span class="eng">door</span>。石<span class="eng">door</span>上没有锁孔，没有把手，只有一组看起来像是机械装置的凸起结构。整个甬道像一个没有尽头的<span class="eng">room</span>。</p>
+  
+  <p>林墨举起手电筒仔细照看。石门中央刻着一个圆形的图案，图案中嵌着一根水平的横杆，横杆的一端固定在墙壁的凹槽中，另一端悬空，悬空端的下方有一个石制的托盘。横杆的支点不在正中央，而是偏向固定端——这是一根杠杆。</p>
+  
+  <p class="dialogue">"杠杆？"</p>
+  
+  <p>星诺凑近看了看，眼中闪过一丝新奇的光芒。</p>
+  
+  <p class="dialogue">"这就是你们课本上说的'简单机械'？"<span class="eng">lovely</span>！在辰光星上，这种东西大概在一万年前就被淘汰了。没想到地球上还有人用这种——嗯——这种纯朴的方式做机关。对一个外星<span class="eng">foreigner</span>来说，这真的很<span class="eng">curious</span>。"</p>
+  
+  <p class="dialogue">"你能不能收起你的外星优越感，帮我看看怎么打开这扇门？"</p>
+  
+  <p class="dialogue">"好好好。让我分析一下。"</p>
+  
+  <p>星诺蹲下身，全息分析仪在她手腕上投射出一组数据。</p>
+  
+  <p class="dialogue">"这根杠杆的动力臂与阻力臂的长度比大约是1:3。根据杠杆原理，F₁L₁=F₂L₂——动力乘以动力臂等于阻力乘以阻力臂。阻力臂短的那一端连着石门的锁扣，需要至少500牛顿的力才能拉动。如果在动力臂这一端施加力……"</p>
+  
+  <p class="dialogue">"500除以3，大约需要167牛顿。相当于17公斤的力——普通人就能做到。"</p>
+  
+  <p class="dialogue">"所以这个托盘是用来放重物的？"</p>
+  
+  <p>林墨四下张望，发现甬道角落里堆着几块大小不一的石块。他挑了一块大约二十公斤的石头，搬起来放到托盘上。杠杆缓缓向下倾斜，另一端向上拉动，石门发出沉重的咔嗒声，向内滑开了半米宽的缝隙。</p>
+  
+  <p class="dialogue">"开了！"</p>
+  
+  <p class="dialogue">"等一下——"</p>
+  
+  <p>星诺一把拉住了正要往里钻的林墨。她用全息分析仪扫描了门缝另一侧的空间，脸色微变。</p>
+  
+  <p class="dialogue">"门后三米处有一块压力触发的地板。踩上去会触发另一组机关——看起来是滑轮组带动的落石装置。"</p>
+  
+  <p class="dialogue">"滑轮组？"</p>
+  
+  <p class="dialogue">"对。一个定滑轮和一个动滑轮的组合，用绳子连接着天花板上方的一个石笼。石笼里装满了碎石，大概有两百公斤。一旦踩中触发板，动滑轮失去平衡，石笼就会落下来。"</p>
+  
+  <p class="dialogue">"动滑轮可以省一半的力……所以触发板只需要承受100公斤的压力就会被踩下。我的体重才60公斤，一个人踩上去不会触发。但如果两个人同时走……"</p>
+  
+  <p class="dialogue">"就会超过100公斤的临界值。所以我们不能同时走过去。"</p>
+  
+  <p class="dialogue">"而且触发板的位置在正中间，两边的空隙只有20厘米——太窄了，侧身也过不去。"</p>
+  
+  <p>林墨思考了一会儿，忽然眼睛一亮。</p>
+  
+  <p class="dialogue">"星诺，你能用<span class="eng">energy</span>把那块触发板固定住吗？让它在受压时不下沉。"</p>
+  
+  <p class="dialogue">"可以是可以，但那会消耗我不少能量。你们地球人的机关虽然简单，但设计得很精巧——这个触发板的灵敏度很高，我需要精确控制能量的输出。"</p>
+  
+  <p class="dialogue">"没关系，你先固定住触发板，我先过去。然后你在对面用同样的方法固定住，我再想办法让你过来。"</p>
+  
+  <p class="dialogue">"等等，我有个更好的办法。"</p>
+  
+  <p>星诺从口袋里掏出一块她随身携带的辰光星合金片——一种密度极高但体积很小的材料。她把合金片放在触发板旁边的安全区域，用能量场将它推到触发板正下方，卡住了触发板的下沉空间。</p>
+  
+  <p class="dialogue">"这样触发板就不会下沉了。物理上讲，这相当于在触发板下方增加了一个刚性支撑——不需要消耗我的能量。"</p>
+  
+  <p class="dialogue">"用物质代替能量……你们外星人的思路果然不一样。"</p>
+  
+  <p class="dialogue">"这叫资源优化。好了，走吧。"</p>
+  
+  <p>两人顺利通过触发板区域，继续深入。接下来的甬道变得更加复杂，每隔几十米就有一道机关门——有的用杠杆原理，有的用滑轮组，有的用斜面配合重力。每一道机关都精确地利用了简单机械的力学原理，虽然原理是初二物理课本上的基础知识，但组合在一起却构成了一个精巧而致命的防御系统。</p>
+  
+  <p class="dialogue">"不得不说，这个玄钟子是个天才。他没有超前的技术，但他把已有的知识用到了极致。每一道机关的设计都恰到好处——不太难，也不太简单，刚好能挡住<span class="eng">ordinary</span>人，但又给真正懂物理的人留了通过的路径。"</p>
+  
+  <p class="dialogue">"他设计这个迷宫的目的不是为了杀人，而是为了筛选。只有足够聪明、懂得物理知识的人才能到达深处。这是一场属于智者的<span class="eng">adventure</span>。"</p>
+  
+  <p class="dialogue">"或者说——只有他认可的人才能到达。"</p>
+  
+  <p>星诺停下脚步，看着前方又一道机关门。门的上方刻着一行字："知其理者入，不知其理者退。"</p>
+  
+  <p class="dialogue">"玄钟子留下的考验……"星诺喃喃道，"这个人远比我想象的要<span class="eng">special</span>。"</p>
+  
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 简单机械——杠杆、滑轮与斜面</div>
+    简单机械是物理学中最基本的力学装置，主要包括杠杆、滑轮、斜面、轮轴和螺旋等。杠杆原理由古希腊科学家阿基米德提出，表述为：动力×动力臂=阻力×阻力臂（F₁L₁=F₂L₂），即杠杆平衡条件。当动力臂大于阻力臂时为省力杠杆（如撬棍、钳子），当动力臂小于阻力臂时为费力杠杆（如镊子、筷子），当两者相等时为等臂杠杆（如天平）。滑轮分为定滑轮和动滑轮：定滑轮不省力但能改变力的方向，相当于等臂杠杆；动滑轮能省一半的力但不能改变力的方向；将定滑轮和动滑轮组合成滑轮组，既能省力又能改变力的方向。斜面也是一种省力机械，在高度一定时，斜面越长越省力，其省力比为斜面长度与高度之比。简单机械虽然原理简单，但至今仍广泛应用于工程和日常生活中，是现代复杂机械的基础。
+  </div>
+  
+  <p id="ch4-s2" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第二节 · 声学武器</p>
+  
+  <p>穿过最后一道机关<span class="eng">door</span>后，甬道豁然开朗。林墨和星诺面前出现了一个巨大的地下空间——穹顶高约十米，宽度超过三十米，整个空间呈半球形，像一个倒扣的碗。<span class="eng">wall</span>上密布着精细的声学凹槽，排列方式与钟楼古钟内壁的纹路如出一辙。</p>
+  
+  <p>但真正让他们震惊的不是空间本身，而是空间中央的装置。</p>
+  
+  <p>一台现代工业级的设备矗立在空间正中。它由一个金属支架、一组电磁线圈、一台控制电脑和若干连接线缆组成，通过线缆与<span class="eng">wall</span>上嵌入的铜片相连——那些铜片的成分和排列方式，与钟楼古钟上的符文完全对应。设备的底座用螺栓固定在<span class="eng">floor</span>上的一块圆形铜板上，铜板下方就是竖直向下延伸的通道，幽暗深不见底。</p>
+  
+  <p class="dialogue">"这是……什么？"</p>
+  
+  <p>林墨的手电光在设备上来回扫动，他的声音有些发干。这台设备明显不是四百年前的东西——它的制造工艺、材料、甚至螺丝都是<span class="eng">modern</span>工业产品。有人在这座<span class="eng">ancient</span>的地下密室里安装了现代化的设备。这是多么<span class="eng">strange</span>的一件事。</p>
+  
+  <p class="dialogue">"让我分析一下。"</p>
+  
+  <p>星诺走到设备前，伸出双手，银蓝色的能量从十指间流淌出来，像水一样包裹住整台设备。她的瞳孔深处闪过密集的数据流。</p>
+  
+  <p class="dialogue">"这是一台声波共振放大器。电磁线圈产生的交变磁场驱动墙壁上的铜片振动，铜片的振动频率被精确调校在15Hz——与古钟的固有频率完全一致。当古钟在午夜被钟声激发共振时，这个装置会通过墙壁上的铜片网络接收共振能量，然后将其放大并重新定向，向下方的通道投射。"</p>
+  
+  <p class="dialogue">"你是说……这口钟不仅是一个封印，还是一台天然的声学共振器。而这个装置把它的能量导入了地下？"</p>
+  
+  <p class="dialogue">"对。而且不只是导出能量——它还在利用古钟的共振结构来制造次声波。15Hz的次声波，在这个半球形空间的声学凹槽中被反复反射、叠加，形成驻波。驻波会在空间中产生固定位置的波节和波腹——波腹处的声压极强，足以影响人体的神经系统。"</p>
+  
+  <p class="dialogue">"次声波武器……"</p>
+  
+  <p>林墨的脸色变得苍白。他在物理课上了解过次声波——频率低于20Hz的声波，人耳听不到，但能引起人体器官共振。强次声波会导致眩晕、恶心、恐慌，甚至昏迷和死亡。而15Hz正好落在影响人体神经系统的关键频段。</p>
+  
+  <p class="dialogue">"但这台装置的目的是什么？谁会在学校地下建一个次声波武器？什么样的<span class="eng">person</span>会做出这种事？"</p>
+  
+  <p class="dialogue">"它的目的不是当武器用——至少不是对人。你看这个方向。"</p>
+  
+  <p>星诺指着设备底部的圆形铜板和下方的通道。</p>
+  
+  <p class="dialogue">"次声波的能量被集中向下投射。15Hz的次声波波长很长——在空气中大约23米，在固体中更长。它可以穿透岩层和土壤，传播很远的距离。这个装置是在用次声波去'敲击'地下更深处的某个东西。"</p>
+  
+  <p class="dialogue">"地下之物……"林墨脱口而出，"它在对被封印的东西发送信号？"</p>
+  
+  <p class="dialogue">"不只是信号。次声波是一种机械波，它携带的是物理能量。如果把封印比作一扇门，那么这个装置就是有人在用一把15Hz的锤子，每隔一段时间就敲一下那扇门。一次两次不会有什么效果，但如果持续敲击——"</p>
+  
+  <p class="dialogue">"门会松。"</p>
+  
+  <p class="dialogue">"封印会松动。铜绿被刮掉改变了合金配比，破坏了封印的声学结构。而这个装置用次声波持续冲击封印的核心，加速了它的瓦解。两件事是配合的——一明一暗，一内一外。刮铜绿是削弱封印的'材料强度'，次声波是冲击封印的'结构稳定性'。"</p>
+  
+  <p>林墨走到控制电脑前。屏幕处于休眠状态，但当他触碰键盘时，屏幕亮了——没有密码保护。他快速浏览了电脑中的文件，发现了一组定时程序。程序显示，这台设备每天午夜0:00自动启动，运行30分钟后关闭——正好对应古钟的午夜共振时间。</p>
+  
+  <p class="dialogue">"每天的午夜钟声会触发古钟共振，共振能量被这个装置接收、放大、向下投射。日复一日，从未间断。程序的创建日期是——三个月前。"</p>
+  
+  <p class="dialogue">"三个月前……恰好是铜绿开始被刮掉的时间。"</p>
+  
+  <p class="dialogue">"同一个人做的。他先花了几个星期刮铜绿来削弱封印的外层结构，然后在三个月前利用<span class="eng">modern</span> <span class="eng">technology</span>安装了这台装置，开始用次声波持续冲击封印的核心。"</p>
+  
+  <p class="dialogue">"但三个月了，封印还没被完全破坏？"</p>
+  
+  <p class="dialogue">"因为封印的底层结构非常坚固。玄钟子用了特殊的合金配比和几何结构来确保封印的稳定性——这种设计即使在辰光星上也算得上精巧。但问题是……"</p>
+  
+  <p>星诺走到圆形铜板旁边，蹲下身，将手掌贴近铜板表面。她的表情逐渐凝重。</p>
+  
+  <p class="dialogue">"封印正在加速瓦解。我检测到铜板下方的振动频率在过去两周内发生了变化——从15.0Hz偏移到了14.7Hz。频率的偏移意味着封印的物理结构已经开始变形。按照这个速度……"</p>
+  
+  <p class="dialogue">"还有多久？"</p>
+  
+  <p class="dialogue">"最多两个星期。两个星期后，封印将完全失效。到时候，无论地下的'东西'是什么，它都会醒来。我们必须<span class="eng">discover</span>它的真面目，才能找到办法<span class="eng">protect</span>所有人。"</p>
+  
+  <p>沉默笼罩了整个地下空间。15Hz的次声波虽然此刻并未启动，但林墨总觉得空气中弥漫着一种难以言说的压迫感——也许是心理作用，也许是因为他知道，就在脚下十几米深的地方，有一个沉睡了四百年的存在正在缓缓苏醒。这不是什么<span class="eng">ordinary</span>的发现，这是关乎所有人命运的危机。</p>
+  
+  <p class="dialogue">"我们必须阻止这一切。回去以后我们需要好好<span class="eng">discuss</span>一个<span class="eng">plan</span>。"</p>
+  
+  <p class="dialogue">"光阻止这台装置还不够。封印已经被削弱太多了，就算拆掉这台设备，铜绿的损失也无法恢复。我们需要找到另一种方式来修复或者加固封印。"</p>
+  
+  <p class="dialogue">"怎么修？"</p>
+  
+  <p class="dialogue">"我需要更多数据。这个地下空间的结构、封印的完整布局、还有——"</p>
+  
+  <p>星诺忽然停下来，全息分析仪在她手腕上疯狂闪烁。</p>
+  
+  <p class="dialogue">"有人来了。"</p>
+  
+  <div class="know-box physics">
+    <div class="know-tag physics">&#9889; 物理知识点 · 声波共振与次声波武器</div>
+    共振是物理学中的重要现象：当外界驱动力的频率等于物体的固有频率时，物体的振幅达到最大，这就是共振。钟楼古钟被设计为15Hz的固有频率，当午夜钟声包含15Hz的频率分量时，古钟就会发生共振。驻波是两列频率相同、传播方向相反的波叠加形成的波，在驻波中振幅最大的位置称为波腹，振幅为零的位置称为波节。在封闭空间中，声波在墙壁间反复反射可形成驻波，波腹处的声压远大于普通声波。次声波武器正是利用这一原理：在特定空间中产生15Hz左右的强次声波驻波，其频率与人体内脏（4-8Hz）和头部（8-12Hz）的固有频率接近，可引起器官共振，造成生理伤害。次声波穿透力强、传播距离远、难以防护，因此被一些国家列为潜在的非致命武器研究方向。
+  </div>
+  
+  <div class="know-box chemistry">
+    <div class="know-tag chemistry">&#129514; 化学知识点 · 合金的性质</div>
+    合金是由两种或两种以上的金属（或金属与非金属）经高温熔合后冷却形成的具有金属特性的物质。合金与纯金属相比具有以下特点：第一，合金的硬度一般比组成它的纯金属更高，因为不同金属原子的半径不同，在晶格中排列时会阻碍位错的运动；第二，合金的熔点一般比组成它的纯金属更低，例如锡铅合金的熔点低于纯锡和纯铅；第三，合金的耐腐蚀性可以通过调整成分来改变。青铜是铜锡合金（常含铅），是人类最早使用的合金之一。青铜中锡的含量影响其声学性能——含锡量约15%-20%的青铜具有最佳的声学共振特性，这也是古代铸钟常用的配比。合金中各元素的比例变化会直接改变其密度、弹性模量和声速，进而改变其固有频率——这正是故事中"刮掉铜绿改变合金配比从而破坏封印声学结构"的科学依据。
+  </div>
+  
+  <p id="ch4-s3" class="no-indent" style="text-align:center; color:var(--text-dim); font-size:0.9rem; margin-bottom:20px;">第三节 · 迷宫深处</p>
+  
+  <p class="dialogue">"快躲！"</p>
+  
+  <p>星诺一把拽住林墨，两人闪身躲到了设备后方。脚步声从甬道方向传来，由远及近，节奏沉稳——来人显然对这条路线非常熟悉，不需要像他们那样一道一道破解机关。每一<span class="eng">minute</span>都让林墨的心跳加速一分。</p>
+  
+  <p>脚步声在空间入口处停了下来。林墨屏住呼吸，从设备的缝隙中向外窥视。一个修长的身影出现在甬道口，手电筒的光束在空间中扫了一圈。</p>
+  
+  <p class="dialogue">"苏铭老师……"</p>
+  
+  <p>林墨几乎咬碎了牙关。果然是苏铭。他穿着一件深色冲锋衣，背着一个工具包，走到设备前熟练地检查了一遍线缆连接，然后在控制电脑前坐下，开始查看数据。这位看起来文质彬彬的物理老师，竟然是这一切的幕后黑手——一个多么<span class="eng">careful</span>又<span class="eng">brave</span>的<span class="eng">person</span>。</p>
+  
+  <p class="dialogue">"频率偏移到14.7了……比我预计的快。"</p>
+  
+  <p>苏铭的声音在空旷的地下空间中回荡，清晰可闻。他自言自语了几句，然后从工具包里取出一个小型仪器，连接到设备上，开始调整电磁线圈的参数。</p>
+  
+  <p class="dialogue">"他要把频率调回去？"</p>
+  
+  <p>星诺压低声音。</p>
+  
+  <p class="dialogue">"不，他在加大功率。他想加速封印的瓦解。"</p>
+  
+  <p>林墨握紧了拳头，正要冲出去质问苏铭，星诺却按住了他的肩膀。她摇了摇头，指了指苏铭脚下的地面——全息分析仪显示，苏铭站的位置经过了特殊的加固处理，周围的地砖下埋有压力传感器。如果有人贸然冲过去，很可能会触发某种防御装置。</p>
+  
+  <p>就在这时，苏铭忽然停止了操作。他从工具包里抽出一卷图纸，展开铺在电脑台上。林墨的位置恰好能看到图纸的一角——那是一张手绘的地下空间结构图，标注了密室、通道、机关和封印的位置，绘制得极其详细。</p>
+  
+  <p>图纸的右下角有一个签名。</p>
+  
+  <p>林墨的瞳孔骤然收缩。那个签名不是"苏铭"两个汉字，而是一个用花体字写的英文名——但在签名旁边，用铅笔补注了两个字："苏铭"。</p>
+  
+  <p class="dialogue">"那是……他的图纸？"</p>
+  
+  <p class="dialogue">"不只是一张图纸。"</p>
+  
+  <p>星诺的扫描能力正在全速运转，银蓝色的光在她瞳孔深处疯狂闪烁。</p>
+  
+  <p class="dialogue">"那张图纸上标注的信息量远超苏铭来到学校的时间——三个月。他对这个地下空间的了解至少有几年。而且图纸上用的纸张和墨水，最底层的底图是四十年前的——有人在四十年前就开始研究这个封印了。"</p>
+  
+  <p class="dialogue">"四十年前？苏铭才二十多岁——"</p>
+  
+  <p class="dialogue">"所以这张图纸不是他从零开始画的。它是传承下来的——有人在他之前就在做这件事，然后把研究成果交给了他。"</p>
+  
+  <p>苏铭似乎对图纸做了最后的标注，然后卷起来塞回工具包。他站起身，最后看了一眼设备上跳动的数据，嘴角露出一个意味深长的微笑。</p>
+  
+  <p class="dialogue">"再过十天……就够了。"</p>
+  
+  <p>他转身向甬道走去。就在他的脚步声渐渐远去的时候，星诺的全息分析仪突然发出了刺耳的警报声——</p>
+  
+  <p>声音不大，但在寂静的地下空间中如同炸雷。</p>
+  
+  <p>苏铭的脚步声停了一瞬，然后——加速了。他没有回头，但他的手在行走间快速按下了甬道墙壁上的某个机关。</p>
+  
+  <p>整座地下空间开始震动。</p>
+  
+  <p class="dialogue">"他触发了自毁机关！快走！我们必须想办法<span class="eng">rescue</span>自己！"</p>
+  
+  <p>林墨和星诺从设备后方冲出来，朝甬道狂奔。但他们刚跑出几步，身后的穹顶就传来了碎石坠落的声音——半球形空间的声学凹槽正在一块块崩裂，像蛋壳一样碎裂开来。地面出现了裂缝，裂缝中涌出灼热的气体——不是岩浆，而是某种带有金属气味的浓雾。</p>
+  
+  <p class="dialogue">"15Hz的振动……不是装置发出的，是从下面——从封印本身传上来的！封印在崩溃！"</p>
+  
+  <p>星诺的声音带着前所未有的紧迫。与此同时，林墨感到一阵强烈的眩晕袭来——头疼、恶心、心跳加速。次声波正在从下方涌上来，穿透岩石和土壤，冲击着他的神经系统。</p>
+  
+  <p class="dialogue">"林墨！你没事吧？"</p>
+  
+  <p class="dialogue">"我……我头晕……胸口闷……"</p>
+  
+  <p class="dialogue">"是次声波。15Hz正好能影响人类的神经系统和心血管系统——你撑住，我们马上出去！"</p>
+  
+  <p>但星诺自己也开始感到不对劲了。作为辰光星人，她的生理结构与地球人完全不同——她的神经传导依赖一种类似生物电的机制，而15Hz的次声波恰好与辰光星人神经系统的某个谐振频率重合。她感到自己的能量场开始紊乱，手指尖的银蓝色光芒忽明忽暗，像接触不良的灯泡。</p>
+  
+  <p class="dialogue">"不……这个频率……对我也有效果……"</p>
+  
+  <p>星诺咬紧牙关。她的计算能力在飞速运转——次声波对她的影响方式与林墨不同。林墨是生理反应，而她则是能量系统受到干扰。如果不尽快脱离次声波的范围，她的能量操控能力将在几分钟内完全失控。</p>
+  
+  <p>两人跌跌撞撞地冲进甬道，但甬道的情况更加糟糕——苏铭触发的自毁机关导致了连锁反应，他们来时破解的机关<span class="eng">door</span>全部重新锁死了。更糟糕的是，甬道的天花板正在塌落，碎石不断砸下来。这是他们最不<span class="eng">lucky</span>的时刻。</p>
+  
+  <p class="dialogue">"门全锁了！出不去！"</p>
+  
+  <p>林墨的声音中带着恐惧。他靠在墙壁上，大口喘气，次声波的影响让他的双腿发软，几乎站不稳。</p>
+  
+  <p class="dialogue">"我来开。"</p>
+  
+  <p>星诺走到最近的机关门前，将双手按在石门上。银蓝色的能量从她掌心涌出，但几乎是立刻就出现了紊乱——光柱忽红忽蓝，像一团不受控制的等离子体。她闷哼一声，嘴角溢出一丝血迹——那是辰光星人能量系统过载的表现。</p>
+  
+  <p class="dialogue">"星诺！你的身体——"</p>
+  
+  <p class="dialogue">"我没事……只是能量场被次声波干扰了。但如果用纯粹的能量强行破门，可能会导致能量爆炸。我需要换一种方式……"</p>
+  
+  <p>她闭上眼睛，额头上渗出细密的汗珠。她的超强计算力在疯狂运转——在能量系统不稳的情况下，如何用最小的能量输出来达到最大的物理效果？</p>
+  
+  <p>忽然，她睁开了眼睛。</p>
+  
+  <p class="dialogue">"林墨，你还记得杠杆原理吗？"</p>
+  
+  <p class="dialogue">"什么？现在你说这个？"</p>
+  
+  <p class="dialogue">"这些机关门都是用杠杆和滑轮组驱动的。我不需要用能量强行破开门——我只需要用能量去驱动机关门的杠杆支点，让杠杆以最小的力矩产生最大的位移。F₁L₁=F₂L₂——我只需要在动力臂最长的位置施加一个极小的力，就能在阻力臂端产生足够大的力来拉开门锁。这样我的能量消耗可以降到最低。"</p>
+  
+  <p class="dialogue">"你用外星能量来驱动初二物理的杠杆原理？"</p>
+  
+  <p class="dialogue">"别废话了，帮我找到这扇门的杠杆支点在哪里——你的全息分析仪……不，你用眼睛看！石门上那个圆形凸起就是支点，动力臂在左边！"</p>
+  
+  <p>林墨强忍着眩晕蹲下身，找到了星诺所说的杠杆结构。星诺将指尖轻触在动力臂的最远端，释放了一道极细极精准的能量线——银蓝色的光丝像针一样穿透了杠杆的旋转轴，在支点处产生了微小的旋转力矩。杠杆缓缓转动，带动滑轮组的绳索收紧，石门在刺耳的摩擦声中滑开了。</p>
+  
+  <p class="dialogue">"有用！继续！"</p>
+  
+  <p>两人用同样的方法连续打开了三道机关门。这是一个完美的<span class="eng">example</span>——外星科技与地球物理知识的结合。每开一道门，星诺的脸色就白一分——次声波对她的干扰越来越强，她的<span class="eng">energy</span>输出越来越不稳定。但她始终咬牙坚持着，用精准到近乎偏执的能量控制，把每一焦耳的能量都用在了刀刃上。她对自己<span class="eng">promise</span>过，一定要把林墨安全带出去。</p>
+  
+  <p>当他们终于冲上最后的石阶，看到头顶的星空从入口处洒下来时，星诺的双腿一软，跪倒在地。林墨一把扶住她，两人连滚带爬地冲出了密室入口。<span class="eng">finally</span>，他们逃出来了。石门在他们身后轰然关闭，扬起一片尘土。</p>
+  
+  <p>钟楼里一片寂静。月光透过窗户照在古钟上，钟体表面的符文在月光下泛着幽幽的青光。一切看起来和平时没什么两样——但两人都知道，地下正在发生什么。</p>
+  
+  <p class="dialogue">"苏铭……图纸上的签名是苏铭。"</p>
+  
+  <p>林墨靠在墙壁上，大口喘气。他的头疼还在持续，但思维已经逐渐恢复清晰。月光透过钟楼的<span class="eng">window</span>洒进来，照在古钟上。</p>
+  
+  <p class="dialogue">"那个签名是他自己写的，但底图是四十年前的。苏铭不是一个人在行动——他背后有人，或者有一个组织。而且他对封印的了解远比我们深。我们接下来要<span class="eng">explore</span>他的过去，<span class="eng">discover</span>他背后的真相。"</p>
+  
+  <p class="dialogue">"十天……他说再过十天就够了。"</p>
+  
+  <p>星诺虚弱地靠在林墨肩上，她的能量场还在紊乱中，手指尖的光芒时有时无。</p>
+  
+  <p class="dialogue">"十天之后，封印会完全瓦解。到那时候——"</p>
+  
+  <p class="dialogue">"到那时候会怎样？"</p>
+  
+  <p>星诺沉默了很久。月光下，她的脸上没有了平日的呆萌和好奇，取而代之的是一种属于外星种族的、深沉的忧虑。</p>
+  
+  <p class="dialogue">"我不知道那个'地下之物'是什么。但我能感觉到——在密室里，在封印的下方，有一种……<span class="eng">energy</span>。那种能量与我在辰光星上感受过的任何东西都不一样。它既不像生命体，也不像自然现象。它像是……一种被人为制造出来的、不应该存在于这个世界的存在。"</p>
+  
+  <p class="dialogue">"你是说——"</p>
+  
+  <p class="dialogue">"四百年前，玄钟子封印了它。四百年后，苏铭要释放它。而苏铭这么做，一定有他的目的——一个值得他花几年时间准备、不惜在学校的地下安装设备、甚至不惜危害师生的目的。"</p>
+  
+  <p>林墨望着窗外的古钟。月光在钟面上流淌，符文若隐若现，像一只沉睡的巨兽闭着的眼睛。这口古钟就像一座地下的<span class="eng">museum</span>，收藏着四百年的秘密。十天。他们只有十天。</p>
+  
+  <p class="dialogue">"星诺，你还能战斗吗？"</p>
+  
+  <p class="dialogue">"给我几个小时恢复能量就行。辰光星人的自愈<span class="eng">ability</span>比地球人强——至少这一点我们确实比你们厉害。不过接下来的十天会很<span class="eng">hard</span>。"</p>
+  
+  <p class="dialogue">"好。那我们回去。明天开始，我们要搞清楚两件事——第一，苏铭到底是谁，他背后有什么人。第二，被封印的'地下之物'到底是什么，以及——我们需要<span class="eng">collect</span>更多关于苏铭的线索。"</p>
+  
+  <p class="dialogue">"以及怎么在十天之内阻止它醒来。"</p>
+  
+  <p>星诺接过了话。她站起身，拍了拍裙子上的灰尘，抬头望向钟楼穹顶外那片洒满星辰的夜空。在那片星空的某个方向，是她的家乡辰光星——一颗此刻看起来只是一颗暗淡星点的小小行星。</p>
+  
+  <p class="dialogue">"林墨，你有没有想过……"</p>
+  
+  <p class="dialogue">"想什么？"</p>
+  
+  <p class="dialogue">"我的飞船坠落在这里，也许不是偶然。也许……我来到地球，来到晨星中学，就是命运安排我来面对这件事的。这真是一段<span class="eng">wonderful</span>又危险的旅程。"</p>
+  
+  <p class="dialogue">"我不信命运，我是理科生。"</p>
+  
+  <p class="dialogue">"我也不信。但如果命运真的存在的话——"</p>
+  
+  <p>星诺微微一笑，月光在她的瞳孔深处折射出银蓝色的光点。</p>
+  
+  <p class="dialogue">"那它选了一个很<span class="eng">brave</span>的搭档给我。"</p>
+  
+  <p>林墨愣了一下，然后也笑了。他推了推鼻梁上的眼镜，望向夜空中那颗属于辰光星的方向。</p>
+  
+  <p>十天。倒计时开始了。</p>
+  
+  <div class="know-box history">
+    <div class="know-tag history">&#128218; 历史知识点 · 明代机关术</div>
+    明代是中国古代机关术发展的高峰时期之一。机关术是指利用机械原理设计制造的各种自动装置和防御设施，广泛应用于墓葬、城防、宫殿和道观等建筑中。明代机关术融合了前代的力学知识、水利技术和金属工艺，在《天工开物》《武备志》等著作中均有记载。典型的机关装置包括：弩机（利用杠杆和弹簧原理的自动发射装置）、翻板（利用重心和铰链原理的陷阱地板）、流沙机关（利用重力驱动沙石倾泻的防护装置）和水银池（利用水银的毒性和流动性构成防御屏障）。明代机关术的特点是"以简驭繁"——用简单的机械原理（杠杆、滑轮、斜面、齿轮）组合出复杂的防御系统，不需要电力即可运行，且能保持数百年甚至上千年有效。道观和陵墓中的机关尤为精巧，因为道教文化中注重"镇"与"封"的概念，道士们常将机关术与炼丹术、风水学结合，设计出既能防御盗墓者又能长期维持的封印装置。这些古代机关术的设计思想与现代工程力学原理高度吻合，体现了古代工匠对物理规律的深刻直觉。
+  </div>
+</section>
+
+<!-- ===== 单词索引 ===== -->
+<section id="sec-vocab">
+  <div class="chapter-divider"><span class="chapter-num">单词索引</span></div>
+  <h1>单词索引 · Vocabulary Index</h1>
+  <p class="no-indent" style="color:var(--text-dim); margin-bottom:30px;">本文嵌入的英语单词按类别整理，高频核心词在正文中反复出现3-5次。</p>
+
+  <div class="vocab-category">
+    <h3>高频核心词</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">strange <em>×8</em></span>
+      <span class="vocab-word">hard <em>×8</em></span>
+      <span class="vocab-word">ordinary <em>×8</em></span>
+      <span class="vocab-word">curious <em>×8</em></span>
+      <span class="vocab-word">ancient <em>×10</em></span>
+      <span class="vocab-word">energy <em>×9</em></span>
+      <span class="vocab-word">hardly <em>×5</em></span>
+      <span class="vocab-word">ability <em>×7</em></span>
+      <span class="vocab-word">explore <em>×6</em></span>
+      <span class="vocab-word">adventure <em>×8</em></span>
+      <span class="vocab-word">discover <em>×8</em></span>
+      <span class="vocab-word">brave <em>×7</em></span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>校园生活</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">classmate <em>×4</em></span>
+      <span class="vocab-word">activity <em>×4</em></span>
+      <span class="vocab-word">weekend <em>×2</em></span>
+      <span class="vocab-word">parent</span>
+      <span class="vocab-word">project <em>×3</em></span>
+      <span class="vocab-word">club</span>
+      <span class="vocab-word">office</span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>建筑与场所</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">mountain <em>×3</em></span>
+      <span class="vocab-word">building <em>×3</em></span>
+      <span class="vocab-word">window <em>×8</em></span>
+      <span class="vocab-word">floor <em>×6</em></span>
+      <span class="vocab-word">museum <em>×4</em></span>
+      <span class="vocab-word">wall <em>×5</em></span>
+      <span class="vocab-word">door <em>×7</em></span>
+      <span class="vocab-word">room <em>×5</em></span>
+      <span class="vocab-word">office</span>
+      <span class="vocab-word">entrance <em>×10</em></span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>自然与环境</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">bright</span>
+      <span class="vocab-word">environment <em>×3</em></span>
+      <span class="vocab-word">pollution <em>×2</em></span>
+      <span class="vocab-word">harmful <em>×2</em></span>
+      <span class="vocab-word">stone <em>×6</em></span>
+      <span class="vocab-word">protect <em>×3</em></span>
+      <span class="vocab-word">lovely <em>×2</em></span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>科技与探索</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">modern <em>×5</em></span>
+      <span class="vocab-word">technology <em>×5</em></span>
+      <span class="vocab-word">energy <em>×9</em></span>
+      <span class="vocab-word">plan <em>×4</em></span>
+      <span class="vocab-word">material <em>×2</em></span>
+      <span class="vocab-word">structure <em>×3</em></span>
+      <span class="vocab-word">collect <em>×4</em></span>
+      <span class="vocab-word">calculate <em>×2</em></span>
+      <span class="vocab-word">discuss <em>×3</em></span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>情感与描述</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">special <em>×3</em></span>
+      <span class="vocab-word">foreigner <em>×5</em></span>
+      <span class="vocab-word">serious</span>
+      <span class="vocab-word">prefer</span>
+      <span class="vocab-word">dangerous <em>×2</em></span>
+      <span class="vocab-word">wonderful <em>×3</em></span>
+      <span class="vocab-word">careful <em>×2</em></span>
+      <span class="vocab-word">lucky <em>×2</em></span>
+      <span class="vocab-word">clever</span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>动作与行为</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">arrive <em>×2</em></span>
+      <span class="vocab-word">promise <em>×6</em></span>
+      <span class="vocab-word">rescue <em>×3</em></span>
+      <span class="vocab-word">invite</span>
+      <span class="vocab-word">travel</span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>时间与数量</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">minute <em>×4</em></span>
+      <span class="vocab-word">finally <em>×3</em></span>
+      <span class="vocab-word">person <em>×4</em></span>
+      <span class="vocab-word">example</span>
+    </div>
+  </div>
+
+  <div class="vocab-category">
+    <h3>其他词汇</h3>
+    <div class="vocab-list">
+      <span class="vocab-word">care <em>×2</em></span>
+      <span class="vocab-word">history <em>×6</em></span>
+      <span class="vocab-word">awake</span>
+      <span class="vocab-word">lock <em>×5</em></span>
+      <span class="vocab-word">dragon</span>
+      <span class="vocab-word">find out <em>×2</em></span>
+    </div>
+  </div>
+
+  <div class="vocab-stats">
+    <p>共计 <strong>67</strong> 个不同英语单词，全文出现 <strong>268</strong> 次</p>
+  </div>
+</section>
+  </main>
+
+  <script>
+    const sections = [
+    'ch1', 'ch1-s1', 'ch1-s2', 'ch1-s3',
+    'ch2', 'ch2-s1', 'ch2-s2', 'ch2-s3',
+    'ch3', 'ch3-s1', 'ch3-s2', 'ch3-s3',
+    'ch4', 'ch4-s1', 'ch4-s2', 'ch4-s3',
+    'sec-vocab'
+];
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+    // Mobile menu toggle
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+
+    // Navigation
+    sidebarItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = item.getAttribute('data-target');
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        // Close mobile menu
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      });
+    });
+
+    // Active section highlighting
+    function updateActiveSection() {
+      let current = '';
+      const scrollPos = window.scrollY + 100;
+
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = id;
+        }
+      });
+
+      sidebarItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('data-target') === current) {
+          item.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveSection);
+    updateActiveSection();
+  </script>
+</body>
+</html>
